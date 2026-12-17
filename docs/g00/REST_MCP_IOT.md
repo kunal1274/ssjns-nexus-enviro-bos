@@ -1,0 +1,9 @@
+# API and integration specifications
+## REST v1 contracts
+GET /projects/{id}/budget-summary; GET /projects/{id}/milestones; POST /projects; POST /purchase-orders; POST /collections; GET /waste-packages/{id}/trace; POST /receipts; POST /treatment-batches; POST /disposals; POST /invoices/draft; GET /compliance/obligations; POST /incidents; GET /compliance/exceptions; POST /reports/draft; POST /telemetry/events.
+Each route requires verified actor and permission; derive tenant from identity, never request body; validate Zod input; return standard error {code,message,traceId}; OpenAPI examples and contract tests. Write operations accept idempotency keys; conflicting retry returns conflict. Paginate lists.
+## MCP tools (L0 read only)
+get_project_budget_summary(projectId), list_delayed_milestones(projectId), trace_waste_barcode(barcode), get_daily_waste_summary(siteId,date), list_weight_discrepancies(siteId,date), get_customer_outstanding(customerId), get_compliance_calendar(siteId), list_compliance_exceptions(siteId), get_permit_scope(siteId), get_monitoring_summary(siteId,period), get_incident_status(incidentId), get_equipment_status(siteId).
+Schemas reject unknown fields, actor context from transport, output includes source record IDs, asOf, ruleVersion where relevant, limitations, status. Deny cross-tenant/site and scope mismatch. No arbitrary query or write tools; no personal medical details in model payload. Use tested official SDK and verify current transport/auth requirements before publishing. 
+## Device envelope
+{eventId,deviceId,siteId,observedAt,receivedAt,parameter,value,unit,quality,calibrationRef,simulation:true}. Derive tenant from device credentials. Reject duplicate event IDs; reject or quarantine invalid unit and unauthorised device; preserve raw data. Distinguish stale/missing from exceedance. Future MQTT/OPC UA/Modbus adapters use approved OEM edge gateway; read-only telemetry initially, no AI actuation.

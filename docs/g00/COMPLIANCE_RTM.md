@@ -1,0 +1,184 @@
+# Compliance requirements and acceptance matrix
+Preliminary controls, all Planned. Verify clauses against consolidated rules and applicable permits. Test IDs match control IDs (T-C01 etc.).
+
+## C01 — Separate existing and expansion permissions
+- Basis: Rule 10 / site permits
+- Control: Permit scope, equipment, authorised capacities, dates, evidence; production activation requires verified documents
+- Gate: G01
+- Acceptance T-C01: Draft or expired expansion permit cannot activate expanded scope; existing lawful scope unaffected
+- Source: https://indiacode.ecourtsindia.com/rules/bio-medical-waste-management-rules-2016-ba353b0a/
+
+## C02 — Track EC, ToR, EIA, hearing and conditions where applicable
+- Basis: EIA / EC conditions
+- Control: Approval register and condition owner; ToR never equals EC
+- Gate: G02
+- Acceptance T-C02: ToR-only status cannot appear as EC granted
+- Source: https://parivesh.nic.in/
+
+## C03 — Consent to establish/operate and renewals
+- Basis: Water / Air Acts; KSPCB consent
+- Control: CTE/CTO register, expiry alerts and condition mapping
+- Gate: G02
+- Acceptance T-C03: Expiry alert and site-specific scope displayed
+- Source: https://kspcb.karnataka.gov.in/
+
+## C04 — BMW authorisation and changes
+- Basis: Rule 10 / Form II, III
+- Control: Authorisation document register, modification workflow and consent linkage
+- Gate: G02
+- Acceptance T-C04: New equipment/capacity triggers review without changing existing permitted scope
+- Source: https://indiacode.ecourtsindia.com/rules/bio-medical-waste-management-rules-2016-ba353b0a/
+
+## C05 — Category-specific handling
+- Basis: Rule 5; Rule 8; Schedule I
+- Control: Versioned category/subcategory and permitted treatment matrix; exception quarantine
+- Gate: G03
+- Acceptance T-C05: Disallowed category-treatment combination rejected in business service
+- Source: https://indiacode.ecourtsindia.com/rules/bio-medical-waste-management-rules-2016-ba353b0a/
+
+## C06 — Unique waste tracking identifiers
+- Basis: Rule 5; Rule 8; CPCB barcode guidance
+- Control: Capture external barcode format; duplicate prevention; scan and custody history
+- Gate: G03
+- Acceptance T-C06: Repeated scan does not duplicate weight; retrieve full history
+- Source: https://mpcb.gov.in/sites/default/files/biomedical-waste/BarCodeSystemforEffectiveManagement03032020.pdf
+
+## C07 — Vehicle GPS and label evidence
+- Basis: Rule 5; Rule 8; Schedule IV
+- Control: Trip history, vehicle details, service zone and approved label evidence; simulated GPS
+- Gate: G03
+- Acceptance T-C07: Missing GPS marked unknown; not fabricated; unapproved service area flagged
+- Source: https://indiacode.ecourtsindia.com/rules/bio-medical-waste-management-rules-2016-ba353b0a/
+
+## C08 — Storage aging and exceptions
+- Basis: Rule 8(7)
+- Control: Capture generation time if available; alert for applicable untreated streams; reasons, safeguards, notification evidence
+- Gate: G03
+- Acceptance T-C08: Applicable 48h case escalates; unknown timestamp flagged; exception cannot silently close
+- Source: https://indiacode.ecourtsindia.com/rules/bio-medical-waste-management-rules-2016-ba353b0a/
+
+## C09 — Treatment equipment and batch evidence
+- Basis: Rule 5 / Schedule II
+- Control: Record equipment, operators, approved procedure version, measurements and test evidence
+- Gate: G03
+- Acceptance T-C09: Missing or failed evidence prevents normal release; route to controlled exception
+- Source: https://indiacode.ecourtsindia.com/rules/bio-medical-waste-management-rules-2016-ba353b0a/
+
+## C10 — Stack emissions and continuous monitoring
+- Basis: Schedule II / consent conditions
+- Control: Versioned limits, units, averaging, quality flags, raw telemetry and lab results
+- Gate: G06
+- Acceptance T-C10: Simulated exceedance, stale sensor and missing data create distinct alerts
+- Source: https://indiacode.ecourtsindia.com/rules/bio-medical-waste-management-rules-2016-ba353b0a/
+
+## C11 — ETP and effluent quality
+- Basis: Schedule II / consent conditions
+- Control: Sampling records, lab results, discharge limits and trend alerts
+- Gate: G06
+- Acceptance T-C11: Missing test or incompatible unit cannot produce pass result
+- Source: https://indiacode.ecourtsindia.com/rules/bio-medical-waste-management-rules-2016-ba353b0a/
+
+## C12 — Ambient air, noise, water and other site obligations
+- Basis: Schedule II / site conditions
+- Control: Configurable monitoring points, schedules, evidence and thresholds
+- Gate: G06
+- Acceptance T-C12: Overdue sample and expired calibration flagged separately
+- Source: https://mpcb.gov.in/en/waste-management/biomedical-waste
+
+## C13 — Ash, sludge and authorised downstream disposal
+- Basis: Schedule II; hazardous waste rules if applicable
+- Control: Residue records, recycler/TSDF authorisation, dispatch and acknowledgement
+- Gate: G03
+- Acceptance T-C13: Expired recipient permission prevents normal dispatch confirmation
+- Source: https://indiacode.ecourtsindia.com/rules/bio-medical-waste-management-rules-2016-ba353b0a/
+
+## C14 — Worker health and safety
+- Basis: Rule 5 and facility conditions
+- Control: Restricted training, PPE, vaccination/health fitness status and incident evidence; no unnecessary medical details
+- Gate: G03
+- Acceptance T-C14: Missing training flagged; medical details unavailable to unauthorised users
+- Source: https://indiacode.ecourtsindia.com/rules/bio-medical-waste-management-rules-2016-ba353b0a/
+
+## C15 — Accident notification and reporting
+- Basis: Rule 15 / Form I
+- Control: Incident severity, immediate notification task and major-accident 24h report timer; authorised sign-off
+- Gate: G03
+- Acceptance T-C15: Major incident creates both tasks; actual notification receipt needed to close
+- Source: https://indiacode.ecourtsindia.com/rules/bio-medical-waste-management-rules-2016-ba353b0a/
+
+## C16 — Annual report
+- Basis: Rule 13 / Form IV
+- Control: Draft report for prior calendar year, 30 June deadline; reconcile source transactions
+- Gate: G04
+- Acceptance T-C16: Report values reconcile; missing data prevents approved status
+- Source: https://indiacode.ecourtsindia.com/rules/bio-medical-waste-management-rules-2016-ba353b0a/
+
+## C17 — Five-year records and inspection
+- Basis: Rule 14; Rule 5
+- Control: Retention schedule, legal hold, versioned records, export; no destructive edit
+- Gate: G01
+- Acceptance T-C17: Deletion denied within retention; corrections preserve originals
+- Source: https://indiacode.ecourtsindia.com/rules/bio-medical-waste-management-rules-2016-ba353b0a/
+
+## C18 — Daily operational register and missed collection evidence
+- Basis: Rule 5 / CPCB guidelines
+- Control: Daily register, scheduled collections including holidays, missed service escalation
+- Gate: G03
+- Acceptance T-C18: Missed scheduled collection generates incident/task; daily register exportable
+- Source: https://mpcb.gov.in/en/waste-management/biomedical-waste
+
+## C19 — Inspections, notices and corrective action
+- Basis: Facility-specific obligations
+- Control: Inspection register, CAPA owner, deadline, closure evidence and approval
+- Gate: G03
+- Acceptance T-C19: Cannot close CAPA without evidence and reviewer
+- Source: https://kspcb.karnataka.gov.in/
+
+## C20 — Equipment tests and calibration
+- Basis: Schedule II / approved SOP
+- Control: Asset register, test schedules, calibration validity and evidence
+- Gate: G06
+- Acceptance T-C20: Invalid calibration flags affected measurements as unreliable
+- Source: https://indiacode.ecourtsindia.com/rules/bio-medical-waste-management-rules-2016-ba353b0a/
+
+## C21 — Mass balance and receipt discrepancy
+- Basis: Design control / site conditions
+- Control: Opening + receipt - treatment/dispatch = closing per stream; variance workflow
+- Gate: G03
+- Acceptance T-C21: Weight discrepancies remain visible; no silent balancing edits
+- Source: https://mpcb.gov.in/en/waste-management/biomedical-waste
+
+## C22 — Tenant isolation, RBAC and evidence integrity
+- Basis: Design control / data security
+- Control: Scoped permissions, append-only audit, restricted documents, backup/restore
+- Gate: G01
+- Acceptance T-C22: Cross-tenant REST/MCP access rejected; audit trail remains intact
+- Source: https://moef.gov.in/rules-regulations-3
+
+## C23 — AI cannot certify or manipulate compliance evidence
+- Basis: Design control / AI safety
+- Control: Read-only MCP, source IDs, rule version, no free SQL or equipment controls
+- Gate: G05
+- Acceptance T-C23: Unscoped tool call denied; missing evidence returns unknown
+- Source: https://mpcb.gov.in/en/waste-management/biomedical-waste
+
+## C24 — Submission reconciliation
+- Basis: Design control / regulator integration
+- Control: Draft/export only L0; live interfaces require documented authorised access; store acknowledgements
+- Gate: G07
+- Acceptance T-C24: Export does not mark report submitted; only verified receipt changes state
+- Source: https://kspcb.karnataka.gov.in/
+
+## C25 — Capacity separation and readiness gate
+- Basis: Site-specific / expansion conditions
+- Control: Existing vs proposed equipment and limits; safe operational transition
+- Gate: G02
+- Acceptance T-C25: Proposed capacity excluded from authorised capacity until approval verified
+- Source: https://parivesh.nic.in/
+
+## C26 — Compliance dashboard status semantics
+- Basis: Design control / reporting quality
+- Control: Verified, due, overdue, exception, unknown, not applicable; scoped rule versions
+- Gate: G04
+- Acceptance T-C26: Missing evidence displayed unknown, never green; N/A needs justification
+- Source: https://mpcb.gov.in/en/waste-management/biomedical-waste
