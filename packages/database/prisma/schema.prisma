@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+model Tenant {
+  id String @id
+  name String
+  sites Site[]
+  users User[]
+}
+model Site {
+  id String
+  tenantId String
+  companyName String
+  name String
+  tenant Tenant @relation(fields:[tenantId],references:[id])
+  memberships Membership[]
+  permits Permit[]
+  rules RuleVersion[]
+  evidence Evidence[]
+  @@id([tenantId,id])
+}
+model User {
+  id String
+  tenantId String
+  email String @unique
+  passwordHash String
+  active Boolean @default(true)
+  tenant Tenant @relation(fields:[tenantId],references:[id])
+  memberships Membership[]
+  @@id([tenantId,id])
+}
+model Role {
+  id String @id
+  permissions String[]
+  memberships Membership[]
+}
+model Membership {
+  tenantId String
+  userId String
+  siteId String
+  roleId String
+  user User @relation(fields:[tenantId,userId],references:[tenantId,id])
+  site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
+  role Role @relation(fields:[roleId],references:[id])
+  @@id([tenantId,userId,siteId,roleId])
+}
+model Permit {
+  id String @id
+  tenantId String
+  siteId String
+  kind String
+  scope String
+  status String @default("DRAFT")
+  validFrom DateTime
+  validUntil DateTime
+  capacityKgHr Decimal? @db.Decimal(14,3)
+  createdBy String
+  reviewerId String?
+  verifiedAt DateTime?
+  evidenceId String
+  site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
+  @@index([tenantId,siteId,scope,status])
+}
+model RuleVersion {
+  id String @id
+  tenantId String
+  siteId String
+  code String
+  version Int
+  source String
+  status String @default("DRAFT")
+  effectiveFrom DateTime
+  body Json
+  createdBy String
+  site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
+  @@unique([tenantId,siteId,code,version])
+}
+model Evidence {
+  id String @id
+  tenantId String
+  siteId String
+  sha256 String
+  objectKey String
+  createdBy String
+  createdAt DateTime @default(now())
+  retainUntil DateTime
+  supersedesId String?
+  correctionReason String?
+  legalHold Boolean @default(false)
+  site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
+  @@unique([tenantId,siteId,id])
+}
+model AuditEvent {
+  id String @id
+  tenantId String
+  siteId String
+  actorId String
+  action String
+  entityId String
+  traceId String
+  createdAt DateTime @default(now())
+  @@index([tenantId,siteId,createdAt])
+}
+model OutboxEvent {
+  id String @id
+  tenantId String
+  siteId String
+  type String
+  payload Json
+  createdAt DateTime @default(now())
+  publishedAt DateTime?
+}
