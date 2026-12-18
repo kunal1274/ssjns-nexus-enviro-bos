@@ -3,7 +3,7 @@ type Api=(path:string,body?:unknown)=>Promise<any>;
 type Caps={tenantBackup:boolean;fullBackup:boolean;restoreEnabled:boolean;tenants:{id:string;name:string}[];maxBytes:number;confirmation:string};
 type Preview={scope:string;tenantId:string|null;createdAt:string;credentials:string;checksum:string;records:number;counts:{name:string;rows:number}[];migrations:string[];warning:string};
 type Command={title:string;detail:string;unix:string;win?:string};
-const clone='git clone --branch feature/g06-simulated-telemetry https://github.com/kunal1274/ssjns-nexus-enviro-bos.git\ncd ssjns-nexus-enviro-bos';
+const clone='git clone --branch feature/g07-release-assurance https://github.com/kunal1274/ssjns-nexus-enviro-bos.git\ncd ssjns-nexus-enviro-bos';
 const installation:Command[]=[
  {title:'1. Prepare the machine',detail:'Install Git and Docker Desktop on macOS/Windows (WSL2 enabled on Windows), or Docker Engine and the Compose v2 plugin on Ubuntu. Install Node.js 22 only for host builds. Start Docker and verify:',unix:'git --version\ndocker version\ndocker compose version'},
  {title:'2. Clone the reviewed branch',detail:'Run from the parent directory where you want the project. Every remaining command runs inside the cloned repository root.',unix:clone},
@@ -11,7 +11,7 @@ const installation:Command[]=[
  {title:'4. Build and start all services',detail:'PostgreSQL starts first; API applies migrations and seed; web proxies to API. Existing database volume is preserved.',unix:'docker compose up -d --build\ndocker compose ps -a\ndocker compose logs --tail=80 api'},
  {title:'5. Confirm health',detail:'Wait for API status ok, then open http://localhost:5173. Sign in with your configured demo password and maker@ayush-demo.invalid or admin@ayush-demo.invalid.',unix:'curl -f http://localhost:3001/health',win:'Invoke-RestMethod http://localhost:3001/health'},
  {title:'6. Build source and run checks',detail:'Optional host Node.js 22+. From the repository root only: install all workspaces, generate Prisma client, typecheck, domain tests, build web to apps/web/dist. API currently runs TypeScript via tsx, not a compiled production service.',unix:'npm install\nnpm run db:generate\nnpm run typecheck\nnpm test\nnpm run build'},
- {title:'7. Update a cloned installation',detail:'First download a native backup and check git status. Use this only on the existing feature/g06-simulated-telemetry branch with a clean worktree. Review changes before migrating.',unix:'git status\ngit pull --ff-only origin feature/g06-simulated-telemetry\ndocker compose up -d --build\ndocker compose logs --tail=80 api'}
+ {title:'7. Update a cloned installation',detail:'First download a native backup and check git status. Use this only on the existing feature/g07-release-assurance branch with a clean worktree. Review changes before migrating.',unix:'git status\ngit pull --ff-only origin feature/g07-release-assurance\ndocker compose up -d --build\ndocker compose logs --tail=80 api'}
 ];
 const docker:Command[]=[
  {title:'All services',detail:'Start or rebuild containers from current code.',unix:'docker compose up -d --build'},

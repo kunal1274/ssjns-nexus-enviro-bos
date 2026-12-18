@@ -17,3 +17,5 @@ backups/
 *.pgdump
 *.snapshot.json
 nexus-enviro-*-snapshot.json
+dependency-audit*.json
+production-block.log

@@ -6,14 +6,16 @@ RUN apt-get update -y \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
+RUN chown node:node /app
+USER node
 
-COPY package.json ./
-COPY apps/api/package.json apps/api/package.json
-COPY apps/web/package.json apps/web/package.json
-COPY packages/domain/package.json packages/domain/package.json
+COPY --chown=node:node package.json ./
+COPY --chown=node:node apps/api/package.json apps/api/package.json
+COPY --chown=node:node apps/web/package.json apps/web/package.json
+COPY --chown=node:node packages/domain/package.json packages/domain/package.json
 
 RUN npm install --no-audit --no-fund
 
-COPY . .
+COPY --chown=node:node . .
 
 RUN npm run db:generate

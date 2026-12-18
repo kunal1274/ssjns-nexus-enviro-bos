@@ -1,17 +1,36 @@
+import {createDemoSessions,localRequestGuard} from './demo-security.ts';
 import {registerTelemetry} from './telemetry.ts';
 import {registerMcp} from './mcp.ts';
 import {registerProjects} from './projects.ts';
 import {registerOperations} from './operations.ts';
 import {registerCommercial} from './commercial.ts';
 import {registerAdministration} from './admin-backup.ts';
-import express,{type Request,type Response,type NextFunction} from 'express';import helmet from 'helmet';import rateLimit from 'express-rate-limit';import jwt from 'jsonwebtoken';import pino from 'pino';import {z} from 'zod';import {createHash,randomUUID} from 'node:crypto';import {PrismaClient} from '@prisma/client';import {hashPassword,verifyPassword} from '../../../packages/database/password.ts';import {canReview,scopeDecision} from '../../../packages/domain/index.ts';
+import express,{type Request,type Response,type NextFunction} from 'express';import helmet from 'helmet';import rateLimit from 'express-rate-limit';import pino from 'pino';import {z} from 'zod';import {createHash,randomUUID} from 'node:crypto';import {PrismaClient} from '@prisma/client';import {hashPassword,verifyPassword} from '../../../packages/database/password.ts';import {canReview,scopeDecision} from '../../../packages/domain/index.ts';
+if(process.env.NODE_ENV==='production')throw Error('MVP demo only; production launch blocked');
+const port=Number(process.env.PORT??3001),bind=process.env.API_BIND_HOST??'127.0.0.1';
+if(!Number.isInteger(port)||port<1||port>65535||!['127.0.0.1','0.0.0.0','::1'].includes(bind))throw Error('Invalid local demo bind or port');
 const db=new PrismaClient(),log=pino(),app=express();const secret=process.env.JWT_SECRET;if(!secret||secret.length<32||secret.startsWith('REPLACE'))throw Error('JWT_SECRET requires >=32 random bytes');
-app.disable('x-powered-by');app.use(helmet());const smallJson=express.json({limit:'64kb'});app.use((req,res,next)=>{if(req.method==='POST'&&/^\/api\/v1\/sites\/[^/]+\/admin\/restore(\/validate)?\/?$/.test(req.path))return next();smallJson(req,res,next)});app.use((req,res,next)=>{res.locals.traceId=randomUUID();res.set('X-Request-ID',res.locals.traceId);res.on('finish',()=>log.info({traceId:res.locals.traceId,method:req.method,status:res.statusCode},'request'));next()});
+const sessions=createDemoSessions(secret),dummyHash=hashPassword(randomUUID());
+app.disable('x-powered-by');app.use(helmet());
+app.use((req,res,next)=>{res.locals.traceId=randomUUID();res.set({'X-Request-ID':res.locals.traceId,'Cache-Control':'no-store'});res.on('finish',()=>log.info({traceId:res.locals.traceId,method:req.method,status:res.statusCode},'request'));next()});
+app.use(localRequestGuard(port));
+const smallJson=express.json({limit:'64kb',strict:true});app.use((req,res,next)=>{if(req.method==='POST'&&/^\/api\/v1\/sites\/[^/]+\/admin\/restore(\/validate)?\/?$/.test(req.path))return next();smallJson(req,res,next)});
 const fail=(status:number,message:string)=>Object.assign(new Error(message),{status});
-const login=z.object({email:z.string().email().max(254),password:z.string().min(1).max(128)});
+const login=z.object({email:z.string().email().max(254),password:z.string().min(1).max(128)}).strict();
 app.get('/health',async(_req,res)=>{await db.$queryRaw`SELECT 1`;res.json({status:'ok',environment:'DEMO'})});
-app.post('/api/v1/auth/login',rateLimit({windowMs:60000,limit:10}),async(req,res)=>{const input=login.parse(req.body);const user=await db.user.findUnique({where:{email:input.email.toLowerCase()}});if(!user?.active||!verifyPassword(input.password,user.passwordHash))throw fail(401,'Invalid credentials');const token=jwt.sign({tenantId:user.tenantId,sub:user.id},secret,{algorithm:'HS256',issuer:'enviro-demo',audience:'enviro-api',expiresIn:'15m'});res.set('Cache-Control','no-store').json({token,expiresIn:900})});
-app.use('/api/v1',async(req,res,next)=>{const raw=req.header('authorization');if(!raw?.startsWith('Bearer '))throw fail(401,'Authentication required');let payload;try{payload=jwt.verify(raw.slice(7),secret,{algorithms:['HS256'],issuer:'enviro-demo',audience:'enviro-api'})}catch{throw fail(401,'Invalid or expired session')};if(typeof payload==='string'||typeof payload.sub!=='string'||typeof payload.tenantId!=='string')throw fail(401,'Invalid session');const user=await db.user.findUnique({where:{tenantId_id:{tenantId:payload.tenantId,id:payload.sub}},include:{memberships:{include:{role:true,site:true}}}});if(!user?.active)throw fail(401,'Inactive user');res.locals.user=user;next()});
+app.post('/api/v1/auth/login',rateLimit({windowMs:60000,limit:10,handler:(_req,res)=>{res.status(429).json({error:'Too many login attempts; try again later',traceId:res.locals.traceId})}}),async(req,res)=>{
+ const input=login.parse(req.body),user=await db.user.findUnique({where:{email:input.email.toLowerCase()}});
+ const matched=verifyPassword(input.password,user?.passwordHash??dummyHash);
+ if(!user||!matched||!sessions.enabled(user))throw fail(401,'Invalid credentials');
+ res.json(sessions.issue(user));
+});
+app.use('/api/v1',async(req,res,next)=>{
+ const session=sessions.authenticate(req.header('authorization'));
+ const user=await db.user.findUnique({where:{tenantId_id:{tenantId:session.tenantId,id:session.userId}},include:{memberships:{include:{role:true,site:true}}}});
+ sessions.verifyIdentity(session,user);
+ res.locals.session=session;res.locals.user=user;next();
+});
+app.post('/api/v1/auth/logout',(_req,res)=>{sessions.revoke(res.locals.session);res.json({status:'signed_out'})});
 function scope(req:Request,res:Response,permission:string){const u=res.locals.user;const siteId=z.string().min(1).parse(req.params.siteId);const memberships=u.memberships.filter((m:any)=>m.siteId===siteId);const permissions:string[]=[...new Set<string>(memberships.flatMap((m:any)=>m.role.permissions))];if(!permissions.includes(permission))throw fail(403,'Site or permission denied');return {tenantId:u.tenantId as string,siteId,userId:u.id as string,permissions,siteIds:[siteId]}}
 function audit(a:ReturnType<typeof scope>,res:Response,action:string,entityId:string){return {id:randomUUID(),tenantId:a.tenantId,siteId:a.siteId,actorId:a.userId,action,entityId,traceId:res.locals.traceId}}
 function event(a:ReturnType<typeof scope>,type:string,id:string){return {id:randomUUID(),tenantId:a.tenantId,siteId:a.siteId,type,payload:{id,demo:true}}}
@@ -112,5 +131,13 @@ registerAdministration(app,db,scope);
 registerCommercial(app,db,scope);
 registerMcp(app,db,scope);
 registerTelemetry(app,db,scope);
-app.use((err:any,_req:Request,res:Response,_next:NextFunction)=>{const status=err instanceof z.ZodError?400:err.status??(['P2002','P2003','P2004'].includes(err.code)?409:500);if(status>=500)log.error({traceId:res.locals.traceId,code:err.code??'INTERNAL'},'request failed');res.status(status).json({error:status>=500?'Internal error':err instanceof z.ZodError?'Invalid request':['P2002','P2003','P2004'].includes(err.code)?'Database constraint conflict':err.message,traceId:res.locals.traceId})});
-if(process.env.NODE_ENV==='production')throw Error('MVP demo only; production launch blocked');app.listen(Number(process.env.PORT??3001),'0.0.0.0');
+app.use((_req,res)=>{res.status(404).json({error:'Route not found',traceId:res.locals.traceId})});
+app.use((err:any,_req:Request,res:Response,next:NextFunction)=>{
+ if(res.headersSent){next(err);return}
+ const status=err instanceof z.ZodError?400:err.status??(['P2002','P2003','P2004'].includes(err.code)?409:500);
+ if(status>=500)log.error({traceId:res.locals.traceId,code:err.code??'INTERNAL'},'request failed');
+ const message=status>=500?'Internal error':err instanceof z.ZodError?'Invalid request':err.type==='entity.parse.failed'?'Invalid JSON request':status===413?'Request or result exceeds demo size limit':['P2002','P2003','P2004'].includes(err.code)?'Database constraint conflict':err.message;
+ res.status(status).json({error:message,traceId:res.locals.traceId});
+});
+app.listen(port,bind);
+

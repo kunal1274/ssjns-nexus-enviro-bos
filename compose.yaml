@@ -13,7 +13,11 @@ services:
       retries: 20
   api:
     build: .
+    init: true
+    security_opt: ['no-new-privileges:true']
+    cap_drop: [ALL]
     environment:
+      API_BIND_HOST: '0.0.0.0'
       DATABASE_URL: ${DATABASE_URL_DOCKER:?Set DATABASE_URL_DOCKER}
       MCP_DEMO_ENABLED: ${MCP_DEMO_ENABLED:-true}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
@@ -28,7 +32,10 @@ services:
     ports: ['127.0.0.1:3001:3001']
   web:
     build: .
-    environment: {API_PROXY: 'http://api:3001'}
+    init: true
+    security_opt: ['no-new-privileges:true']
+    cap_drop: [ALL]
+    environment: {API_PROXY: 'http://api:3001', WEB_BIND_HOST: '0.0.0.0'}
     command: ['npm','run','dev','-w','@enviro/web']
     ports: ['127.0.0.1:5173:5173']
     depends_on: [api]

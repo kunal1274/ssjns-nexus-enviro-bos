@@ -10,7 +10,7 @@ test('tenant administrator downloads and validates own backup and can copy insta
  await expect(page.getByText('Validated archive',{exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Restore to empty recovery database'})).toHaveCount(0);
  await page.getByRole('button',{name:'Install & run'}).click();
- await expect(page.getByText('git clone --branch feature/g06-simulated-telemetry',{exact:false})).toBeVisible();
+ await expect(page.getByText('git clone --branch feature/g07-release-assurance',{exact:false})).toBeVisible();
  await page.getByLabel('Operating system').selectOption('Windows PowerShell');
  await expect(page.getByText('Copy-Item .env.example .env',{exact:true})).toBeVisible();
 });

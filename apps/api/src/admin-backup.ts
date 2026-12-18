@@ -49,7 +49,7 @@ function validScalar(value:unknown,type:string,list:boolean,required:boolean):bo
 }
 export function validateArchive(raw:unknown):Archive{
  checkModels();
- if(!isMap(raw)||!exactKeys(raw,['payload','sha256'])||!isMap(raw.payload)||typeof raw.sha256!=='string'||!/^\w{64}$/.test(raw.sha256))throw fail(400,'Invalid snapshot envelope');
+ if(!isMap(raw)||!exactKeys(raw,['payload','sha256'])||!isMap(raw.payload)||typeof raw.sha256!=='string'||!/^[0-9a-f]{64}$/.test(raw.sha256))throw fail(400,'Invalid snapshot envelope');
  if(Buffer.byteLength(JSON.stringify(raw))>MAX_BYTES)throw fail(413,'Snapshot exceeds demo archive size limit');
  const p=raw.payload;
  if(!exactKeys(p,['format','version','scope','tenantId','createdAt','credentials','migrations','tables'])||p.format!==FORMAT||p.version!==VERSION||!['TENANT','FULL'].includes(String(p.scope))||typeof p.createdAt!=='string'||!Number.isFinite(Date.parse(p.createdAt)))throw fail(400,'Unsupported snapshot format');
@@ -172,13 +172,14 @@ export function registerAdministration(app:Express,db:PrismaClient,scope:(req:Re
  });
  // Authenticate and enforce scope before parsing large uploaded JSON. No uploaded SQL or shell commands.
  const gate=async(req:Request,res:Response,next:NextFunction)=>{const a=await access(req,res);if(!a.full&&!a.tenant)throw fail(403,'Backup permission required');res.locals.backupAccess=a;next()};
+ const fullGate=async(req:Request,res:Response,next:NextFunction)=>{const a=await access(req,res);if(!a.full)throw fail(403,'Deployment administrator required for recovery restore');res.locals.backupAccess=a;next()};
  const parse=express.json({limit:'8mb'});
  app.post(BASE+'/restore/validate',gate,parse,async(req,res)=>{
   const {a,full}=res.locals.backupAccess as Awaited<ReturnType<typeof access>>,archive=validateArchive(req.body);
   if(!full&&(archive.payload.scope==='FULL'||archive.payload.tenantId!==a.tenantId))throw fail(403,'Archive scope denied');
   await audit(a,res,'BACKUP_VALIDATED',archive.sha256);res.set('Cache-Control','no-store').json(preview(archive));
  });
- app.post(BASE+'/restore',gate,parse,async(req,res)=>{
+ app.post(BASE+'/restore',fullGate,parse,async(req,res)=>{
   const {a,full}=res.locals.backupAccess as Awaited<ReturnType<typeof access>>;
   if(!full)throw fail(403,'Deployment administrator required for recovery restore');
   if(!isMap(req.body)||!exactKeys(req.body,['archive','confirmation'])||req.body.confirmation!==CONFIRM)throw fail(400,'Explicit recovery confirmation required');

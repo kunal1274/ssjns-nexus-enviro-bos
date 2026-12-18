@@ -10,6 +10,7 @@ export function McpWorkspace({siteId,token}:{siteId:string;token:string}){
  const endpoint='/api/v1/sites/'+encodeURIComponent(siteId)+'/mcp';
  async function rpc(method:string,params:unknown,version:string,notification=false){
   const response=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',Accept:'application/json, text/event-stream',...(version?{'MCP-Protocol-Version':version}:{})},body:JSON.stringify({jsonrpc:'2.0',...(notification?{}:{id:crypto.randomUUID()}),method,params})});
+  if(response.status===401)window.dispatchEvent(new Event('enviro-auth-expired'));
   if(response.status===202&&notification)return;
   const payload=await response.json().catch(()=>null);
   if(!response.ok||payload?.error)throw Error(typeof payload?.error==='string'?payload.error:payload?.error?.message??('MCP request failed '+response.status));
