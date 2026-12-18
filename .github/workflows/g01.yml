@@ -26,11 +26,11 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: |
-          npm run dev -w @enviro/api > api.log 2>&1 &
+          setsid npm run dev -w @enviro/api > api.log 2>&1 &
           API_PID=$!
-          npm run dev -w @enviro/web > web-e2e.log 2>&1 &
+          setsid npm run dev -w @enviro/web > web-e2e.log 2>&1 &
           WEB_PID=$!
-          trap 'kill "$API_PID" "$WEB_PID" 2>/dev/null || true' EXIT
+          trap 'kill -- -"$API_PID" -"$WEB_PID" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://localhost:3001/health && curl -fsS http://localhost:5173 && break; sleep 1; done
           curl -fsS http://localhost:3001/health
           curl -fsS http://localhost:5173 >/dev/null
@@ -39,15 +39,18 @@ jobs:
           node tests/g02-project.mjs
       - run: npx playwright install --with-deps chromium
       - run: |
-          npm run dev -w @enviro/api > api-e2e.log 2>&1 &
+          # Fresh process and fresh login rate limiter; do not reuse REST-phase listeners.
+          fuser -k 3001/tcp 5173/tcp || true
+          sleep 1
+          setsid npm run dev -w @enviro/api > api-e2e.log 2>&1 &
           API_PID=$!
-          npm run dev -w @enviro/web > browser-web.log 2>&1 &
+          setsid npm run dev -w @enviro/web > browser-web.log 2>&1 &
           WEB_PID=$!
-          trap 'kill "$API_PID" "$WEB_PID" 2>/dev/null || true' EXIT
+          trap 'kill -- -"$API_PID" -"$WEB_PID" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do curl -fsS http://localhost:3001/health && curl -fsS http://localhost:5173 && break; sleep 1; done
           curl -fsS http://localhost:3001/health
           curl -fsS http://localhost:5173 >/dev/null
-          npm run test:e2e
+          npm run test:e2e || { cat api-e2e.log; cat browser-web.log; find test-results -name error-context.md -exec cat {} \; ; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
