@@ -190,3 +190,9 @@ Preliminary controls, all Planned. Verify clauses against consolidated rules and
 
 ## Observed G01 demo test evidence — 50339516814
 Code c88fcbc, CI success. C01: selected demo scope/evidence review and existing vs expansion checks passed. C17: corrections preserved originals, SQL mutation rejected, legal hold recorded and cross-tenant correction denied. C22: scoped REST, membership isolation, audit and outbox scenarios passed; browser role filtering passed. MCP and full security checks belong to later verification; backup/restore and production-specific applicability are not proven. Do not interpret this as full legal compliance. Run: https://github.com/kunal1274/ssjns-nexus-enviro-bos/actions/runs/50339516814.
+
+## G02 candidate traceability (CI pending)
+- C02: ProjectCondition kind/scope and matching permit/evidence validation in apps/api/src/projects.ts; ToR-only distinct state in packages/domain/project.ts. tests/g02-project.mjs attempts ToR link/review as EC (denied).
+- C03: readiness register validity, expiry/due flags, site scope; tests/g02-project.mjs expired CTO scenario. 30-day alert is illustrative and configurable in future.
+- C04/C25: immutable CapacityChange with linked BMW modification review request; actual authorised capacity remains null and productionAuthorised false; existing permitted scope unchanged. tests/g02-project.mjs verifies new request, scope isolation, unknown actual capacity.
+- Project ledger: tests/domain.test.ts exact paise arithmetic; tests/g02-project.mjs budget versioning, separate approval, cost/PO linkage, audit/outbox, idempotency, cross-tenant and wrong-site access; tests/e2e/g02.spec.ts browser project schedule and readiness.

@@ -5,10 +5,10 @@ const db=new PrismaClient();
 const password=process.env.DEMO_PASSWORD;
 if(!password||password.length<14||password.startsWith('REPLACE'))throw new Error('Set DEMO_PASSWORD (14+ characters)');
 const roles={
- maker:['permit:read','permit:write','rule:read','rule:write','evidence:read','evidence:write'],
- reviewer:['permit:read','permit:review','rule:read','rule:review','evidence:read','evidence:review','evidence:hold','audit:read'],
- admin:['permit:read','rule:read','evidence:read','audit:read','membership:manage'],
- auditor:['permit:read','rule:read','evidence:read','audit:read']
+ maker:['permit:read','permit:write','rule:read','rule:write','evidence:read','evidence:write','project:read','project:write'],
+ reviewer:['permit:read','permit:review','rule:read','rule:review','evidence:read','evidence:review','evidence:hold','audit:read','project:read','project:approve'],
+ admin:['permit:read','rule:read','evidence:read','audit:read','membership:manage','project:read'],
+ auditor:['permit:read','rule:read','evidence:read','audit:read','project:read']
 };
 try{
  for(const [id,permissions] of Object.entries(roles))await db.role.upsert({where:{id},update:{permissions},create:{id,permissions}});
@@ -25,5 +25,17 @@ try{
   const siteId='site-01',eid=tenantId+'-evidence';
   await db.evidence.createMany({skipDuplicates:true,data:{id:eid,tenantId,siteId,sha256:createHash('sha256').update('synthetic placeholder').digest('hex'),objectKey:'demo-placeholder-not-uploaded',createdBy:'maker',retainUntil:new Date('2035-01-01')}});
   await db.permit.upsert({where:{id:tenantId+'-permit'},update:{},create:{id:tenantId+'-permit',tenantId,siteId,kind:'BMW',scope:'EXPANSION',status:'DRAFT',validFrom:new Date('2026-01-01'),validUntil:new Date('2027-12-31'),capacityKgHr:1000,createdBy:'maker',evidenceId:eid}});
+  const projectId=tenantId+'-demo-expansion',workId=projectId+'-civil',equipmentId=projectId+'-equipment',budgetId=projectId+'-budget-v1',orderId=projectId+'-po';
+  if(!await db.project.findUnique({where:{id:projectId}}))await db.$transaction(async tx=>{
+   const w={tenantId,siteId,projectId};
+   await tx.project.create({data:{id:projectId,tenantId,siteId,code:'DEMO-EXP',name:'Illustrative facility expansion',description:'Synthetic planning scenario; proposed capacity is not authorised.',proposedCapacity:1000,createdBy:'maker'}});
+   await tx.workPackage.createMany({data:[{id:workId,...w,code:'1.0',name:'Civil works & utilities',owner:'Demo project coordinator',startAt:new Date('2026-12-01'),dueAt:new Date('2027-02-28'),progress:35},{id:equipmentId,...w,code:'2.0',name:'Treatment equipment installation',owner:'Demo engineering lead',startAt:new Date('2027-01-01'),dueAt:new Date('2027-04-30'),progress:0}]});
+   await tx.projectBudget.create({data:{id:budgetId,...w,version:1,status:'APPROVED',createdBy:'maker',approvedBy:'reviewer',approvedAt:new Date()}});
+   await tx.projectBudgetLine.createMany({data:[{id:budgetId+'-civil',...w,budgetId,workId,amount:'16000000.00'},{id:budgetId+'-equipment',...w,budgetId,workId:equipmentId,amount:'24000000.00'}]});
+   await tx.projectOrder.create({data:{id:orderId,...w,workId,number:'DEMO-PO-001',vendor:'Illustrative civil contractor',amount:'5000000.00',createdBy:'maker'}});
+   await tx.projectCost.create({data:{id:projectId+'-cost',...w,workId,orderId,reference:'DEMO-COST-001',amount:'2000000.00',createdBy:'maker'}});
+   await tx.projectCondition.createMany({data:['TOR','EIA','HEARING','EC','CTE','CTO','BMW'].map(kind=>({id:projectId+'-'+kind,...w,kind,description:'Confirm applicability, obtain actual documentation and review '+kind,owner:'Demo EHS coordinator',dueAt:new Date('2027-02-28'),scope:'EXPANSION',createdBy:'maker'}))});
+  });
+
  }
 }finally{await db.$disconnect()}

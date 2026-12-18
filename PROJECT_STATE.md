@@ -20,3 +20,6 @@ Actual observed log excerpts (control run; synthetic data):
 2026-12-18T16:35:57.7631785Z   ✓  1 tests/e2e/g01.spec.ts:2:1 › maker signs in, creates synthetic evidence and cannot see audit section (683ms)
 2026-12-18T16:35:57.7946023Z   1 passed (3.3s)
 CI tested clean PostgreSQL, repeat seed, unit, typecheck, UI build, extended REST/DB and one browser smoke path. Existing MacBook DB upgrade and broader tests still require verification. No legal or production authorisation.
+
+## G02 candidate advancement — 18 December 2026
+User authorised proceeding with MVP. G01 clean CI verification is accepted as the development dependency for G02 L0 only; local upgraded G01 database and formal acceptance remain pending. G02 development on feature/g02-project-controls, derived from G01 candidate; main remains G00. No merge, no deployment. Project WBS, schedule, cost/commitment ledger, baseline reviewer workflow, readiness/condition tracker and capacity change review now implemented as G02 candidate. See docs/G02_GATE_REPORT.md and docs/G02_API.md. CI and customer/local validation pending; not production compliant. G03 remains next gate after G02 review.

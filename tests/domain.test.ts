@@ -7,3 +7,17 @@ test('C01 unknown applicability cannot pass',()=>assert.equal(scopeDecision([per
 test('C22 tenant/site/permission isolation',()=>{assert.equal(can(actor,'A','s1','permit:review'),true);assert.equal(can(actor,'B','s1','permit:review'),false);assert.equal(can(actor,'A','s2','permit:review'),false);assert.equal(can(actor,'A','s1','permit:write'),false)});
 test('C22 maker checker separation',()=>{assert.equal(canReview(actor,'reviewer','A','s1'),false);assert.equal(canReview(actor,'maker','A','s1'),true)});
 test('C17 no delete; corrections retain original identifier',()=>{assert.equal(mayDeleteEvidence(),false);const original={id:'old',hash:'original'};assert.deepEqual(correction(original,'new','correction'),{supersedesId:'old',id:'new',reason:'correction'});assert.equal(original.hash,'original');assert.throws(()=>correction(original,'old','same'));assert.throws(()=>correction(original,'new',' '))});
+
+import {paise,inr,budgetTotals,permitDisplay} from '../packages/domain/project.ts';
+test('G02 commitments reduce as actuals post, without double counting',()=>{
+ assert.deepEqual(budgetTotals(['40000000.00'],[{amount:'5000000.00',applied:'2000000.00'}],['2000000.00']),{budget:'40000000.00',actual:'2000000.00',openCommitment:'3000000.00',exposure:'5000000.00',available:'35000000.00'});
+ assert.equal(inr(paise('0.10')+paise('0.20')),'0.30');
+ assert.equal(budgetTotals(['100'],[],['120']).available,'-20.00');
+ assert.throws(()=>budgetTotals(['100'],[{amount:'20',applied:'21'}],[]));
+ assert.throws(()=>paise('1.001'));
+});
+test('G02 ToR is not a clearance and expired permit is red',()=>{
+ const at=new Date('2026-12-18'),p={kind:'TOR',status:'VERIFIED',validFrom:new Date('2026-01-01'),validUntil:new Date('2027-01-01')};
+ assert.equal(permitDisplay(p,at),'TOR_ONLY');
+ assert.equal(permitDisplay({...p,kind:'CTO',validUntil:new Date('2026-12-01')},at),'EXPIRED');
+});

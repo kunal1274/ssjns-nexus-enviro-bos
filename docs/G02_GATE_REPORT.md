@@ -1,0 +1,14 @@
+# G02 Project control — L0 candidate
+Scope: G00 WBS 06–07 and C02–C04/C25. Builds on CI-verified G01 candidate; user authorised proceeding, but existing MacBook upgrade and customer review have not been observed. No production approval. Preserve G00 main and G01 candidate.
+## Implemented
+- Project master and hierarchical WBS, start/due dates, progress, delayed milestones, visual schedule.
+- Versioned full-budget drafts, separate reviewer approval, only one active baseline; superseded history retained.
+- Single-WBS PO commitments and append-only demo costs, exact INR decimal arithmetic, PO application reduces outstanding commitment (no double count), direct cost, available budget can go negative to expose overrun. No general ledger posting.
+- Scope-linked approvals/conditions: EC, ToR, EIA, hearing, CTE/CTO, BMW authorisation/modification. Type and scope checks, matching reviewed evidence, due/expiry flags, 30-day illustrative warning horizon. Actual applicability/authorised capacity UNKNOWN. A capacity change raises another review condition, never changes a permit; no real activation.
+- API scope/permission, transactional audit, outbox, idempotency receipt; compound foreign keys and immutable financial entries. Project mutation serialisation prevents parallel PO over-application. UI uses the same REST contract.
+## Gate checks
+Local Node domain tests: 8 passed; syntax checks for API/seed/test passed. Full PostgreSQL, Prisma validation, typecheck, Vite and browser tests pending CI. Existing DB upgrade and customer acceptance pending. No production readiness.
+## Assumptions/exclusions
+Synthetic ₹4 crore illustrative allocation, ₹50 lakh example PO, ₹20 lakh example posted demo cost; NOT actual Ayush spend, actual approved budget, or actual capacity. Single currency INR, one commitment line per PO, no tax, invoice matching, cancellation/variation, accrual, reversal workflow, funds-control enforcement, physical plant controls or regulatory submissions. Draft baseline is immutable after creation; replace with newer version. Open commitment excludes posted costs; actual overrun is visible, not silently clipped. Work progress is manually entered, not rolled up or dependency-scheduled. Compliance checklist is a demo discovery list, not universal legal applicability. Readiness never asserts EC or actual permission; no external integrations. Production RLS, session hardening, backup restore certification, legal applicability, evidence file storage and full approval/reversal workflows remain pending.
+## Upgrade/rollback
+Before upgrade, back up existing DB with pg_dump. Apply only forward migration 202612180002_project_controls on the G02 branch. Do not delete pgdata; for rollback use prior G01 code only after testing compatibility, or restore verified backup to a separate DB and validate before switching. No automatic destructive down migration.

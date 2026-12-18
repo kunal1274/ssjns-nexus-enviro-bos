@@ -30,6 +30,7 @@ model Site {
   name String
   tenant Tenant @relation(fields:[tenantId],references:[id])
   memberships Membership[]
+  projects Project[]
   permits Permit[]
   rules RuleVersion[]
   evidence Evidence[]
@@ -75,6 +76,8 @@ model Permit {
   verifiedAt DateTime?
   evidenceId String
   site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
+  projectConditions ProjectCondition[]
+  @@unique([tenantId,siteId,id])
   @@index([tenantId,siteId,scope,status])
 }
 model RuleVersion {
@@ -108,6 +111,7 @@ model Evidence {
   payload EvidencePayload?
   review EvidenceReview?
   holds EvidenceHold[]
+  projectConditions ProjectCondition[]
   site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
   @@unique([tenantId,siteId,id])
 }
@@ -159,4 +163,147 @@ model OutboxEvent {
   payload Json
   createdAt DateTime @default(now())
   publishedAt DateTime?
+}
+
+model Project {
+  id String @id
+  tenantId String
+  siteId String
+  code String
+  name String
+  description String
+  proposedCapacity Decimal @db.Decimal(14,3)
+  createdBy String
+  createdAt DateTime @default(now())
+  site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
+  workPackages WorkPackage[]
+  budgets ProjectBudget[]
+  approvals ProjectCondition[]
+  changes CapacityChange[]
+  @@unique([tenantId,siteId,id])
+  @@unique([tenantId,siteId,code])
+}
+model WorkPackage {
+  id String @id
+  tenantId String
+  siteId String
+  projectId String
+  parentId String?
+  code String
+  name String
+  owner String
+  startAt DateTime
+  dueAt DateTime
+  progress Int @default(0)
+  completedAt DateTime?
+  project Project @relation(fields:[tenantId,siteId,projectId],references:[tenantId,siteId,id])
+  parent WorkPackage? @relation("Hierarchy",fields:[tenantId,siteId,projectId,parentId],references:[tenantId,siteId,projectId,id],onDelete:Restrict)
+  children WorkPackage[] @relation("Hierarchy")
+  budgetLines ProjectBudgetLine[]
+  orders ProjectOrder[]
+  costs ProjectCost[]
+  @@unique([tenantId,siteId,projectId,id])
+  @@unique([tenantId,siteId,projectId,code])
+}
+model ProjectBudget {
+  id String @id
+  tenantId String
+  siteId String
+  projectId String
+  version Int
+  status String @default("DRAFT")
+  createdBy String
+  approvedBy String?
+  approvedAt DateTime?
+  project Project @relation(fields:[tenantId,siteId,projectId],references:[tenantId,siteId,id])
+  lines ProjectBudgetLine[]
+  @@unique([tenantId,siteId,projectId,id])
+  @@unique([tenantId,siteId,projectId,version])
+}
+model ProjectBudgetLine {
+  id String @id
+  tenantId String
+  siteId String
+  projectId String
+  budgetId String
+  workId String
+  amount Decimal @db.Decimal(14,2)
+  budget ProjectBudget @relation(fields:[tenantId,siteId,projectId,budgetId],references:[tenantId,siteId,projectId,id])
+  work WorkPackage @relation(fields:[tenantId,siteId,projectId,workId],references:[tenantId,siteId,projectId,id])
+  @@unique([budgetId,workId])
+}
+model ProjectOrder {
+  id String @id
+  tenantId String
+  siteId String
+  projectId String
+  workId String
+  number String
+  vendor String
+  amount Decimal @db.Decimal(14,2)
+  createdBy String
+  createdAt DateTime @default(now())
+  work WorkPackage @relation(fields:[tenantId,siteId,projectId,workId],references:[tenantId,siteId,projectId,id])
+  costs ProjectCost[]
+  @@unique([tenantId,siteId,projectId,workId,id])
+  @@unique([tenantId,siteId,number])
+}
+model ProjectCost {
+  id String @id
+  tenantId String
+  siteId String
+  projectId String
+  workId String
+  orderId String?
+  reference String
+  amount Decimal @db.Decimal(14,2)
+  createdBy String
+  createdAt DateTime @default(now())
+  work WorkPackage @relation(fields:[tenantId,siteId,projectId,workId],references:[tenantId,siteId,projectId,id])
+  order ProjectOrder? @relation(fields:[tenantId,siteId,projectId,workId,orderId],references:[tenantId,siteId,projectId,workId,id],onDelete:Restrict)
+  @@unique([tenantId,siteId,reference])
+}
+model ProjectCondition {
+  id String @id
+  tenantId String
+  siteId String
+  projectId String
+  kind String
+  description String
+  owner String
+  dueAt DateTime
+  scope String
+  permitId String?
+  evidenceId String?
+  status String @default("OPEN")
+  createdBy String
+  reviewedBy String?
+  reviewedAt DateTime?
+  project Project @relation(fields:[tenantId,siteId,projectId],references:[tenantId,siteId,id])
+  permit Permit? @relation(fields:[tenantId,siteId,permitId],references:[tenantId,siteId,id],onDelete:Restrict)
+  evidence Evidence? @relation(fields:[tenantId,siteId,evidenceId],references:[tenantId,siteId,id],onDelete:Restrict)
+  @@index([tenantId,siteId,projectId])
+}
+model CapacityChange {
+  id String @id
+  tenantId String
+  siteId String
+  projectId String
+  equipment String
+  proposedCapacity Decimal @db.Decimal(14,3)
+  reason String
+  createdBy String
+  createdAt DateTime @default(now())
+  project Project @relation(fields:[tenantId,siteId,projectId],references:[tenantId,siteId,id],onDelete:Restrict)
+  @@index([tenantId,siteId,projectId])
+}
+model ProjectMutation {
+  tenantId String
+  siteId String
+  actorId String
+  key String
+  digest String
+  response Json
+  createdAt DateTime @default(now())
+  @@id([tenantId,siteId,actorId,key])
 }

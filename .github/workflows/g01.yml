@@ -1,4 +1,4 @@
-name: G01 validation
+name: MVP validation (G01–G02)
 on: [push, pull_request]
 jobs:
   validate:
@@ -36,6 +36,7 @@ jobs:
           curl -fsS http://localhost:5173 >/dev/null
           node tests/rest-smoke.mjs
           node tests/g01-compliance.mjs
+          node tests/g02-project.mjs
       - run: npx playwright install --with-deps chromium
       - run: |
           npm run dev -w @enviro/api > api-e2e.log 2>&1 &
