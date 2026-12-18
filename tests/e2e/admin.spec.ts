@@ -19,7 +19,7 @@ test('barcode generator emits downloadable Code 128 PNG that decodes locally',as
  await page.getByRole('button',{name:'Operations',exact:true}).click();
  await page.getByRole('button',{name:'Collections & trips',exact:true}).click();
  await page.getByRole('button',{name:'Generate barcode'}).click();
- const field=page.getByLabel('Scan or enter barcode',{exact:true});
+ const field=page.getByLabel('Unique demo barcode',{exact:true});
  const barcode=await field.inputValue();expect(barcode).toMatch(/^DEMO-[A-F0-9]{20}$/);
  const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download label PNG'}).click()]);
  await field.fill('');
