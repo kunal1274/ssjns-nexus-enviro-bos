@@ -9,12 +9,24 @@ model Tenant {
   id String @id
   name String
   sites Site[]
+  companies Company[]
   users User[]
+}
+model Company {
+  id String
+  tenantId String
+  name String
+  tenant Tenant @relation(fields:[tenantId],references:[id])
+  sites Site[]
+  @@id([tenantId,id])
+  @@unique([tenantId,name])
 }
 model Site {
   id String
   tenantId String
   companyName String
+  companyId String
+  company Company @relation(fields:[tenantId,companyId],references:[tenantId,id])
   name String
   tenant Tenant @relation(fields:[tenantId],references:[id])
   memberships Membership[]
@@ -76,6 +88,8 @@ model RuleVersion {
   effectiveFrom DateTime
   body Json
   createdBy String
+  reviewerId String?
+  reviewedAt DateTime?
   site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
   @@unique([tenantId,siteId,code,version])
 }
@@ -91,8 +105,40 @@ model Evidence {
   supersedesId String?
   correctionReason String?
   legalHold Boolean @default(false)
+  payload EvidencePayload?
+  review EvidenceReview?
+  holds EvidenceHold[]
   site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
   @@unique([tenantId,siteId,id])
+}
+model EvidencePayload {
+  evidenceId String @id
+  tenantId String
+  siteId String
+  content String
+  evidence Evidence @relation(fields:[tenantId,siteId,evidenceId],references:[tenantId,siteId,id])
+  @@unique([tenantId,siteId,evidenceId])
+}
+model EvidenceReview {
+  evidenceId String @id
+  tenantId String
+  siteId String
+  reviewerId String
+  outcome String
+  reason String
+  reviewedAt DateTime @default(now())
+  evidence Evidence @relation(fields:[tenantId,siteId,evidenceId],references:[tenantId,siteId,id])
+  @@unique([tenantId,siteId,evidenceId])
+}
+model EvidenceHold {
+  id String @id
+  tenantId String
+  siteId String
+  evidenceId String
+  reason String
+  createdBy String
+  createdAt DateTime @default(now())
+  evidence Evidence @relation(fields:[tenantId,siteId,evidenceId],references:[tenantId,siteId,id])
 }
 model AuditEvent {
   id String @id

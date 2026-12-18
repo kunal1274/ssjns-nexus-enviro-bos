@@ -182,3 +182,8 @@ Preliminary controls, all Planned. Verify clauses against consolidated rules and
 - Gate: G04
 - Acceptance T-C26: Missing evidence displayed unknown, never green; N/A needs justification
 - Source: https://mpcb.gov.in/en/waste-management/biomedical-waste
+
+## G01 implementation traceability (candidate, pending new CI)
+- C01: `apps/api/src/server.ts` permit draft/review and selected scope check, `packages/domain/index.ts`; `tests/g01-compliance.mjs` verifies reviewed content required, separate scope and no production authorisation. Exact site-specific applicability still unverified.
+- C17: `packages/database/prisma/migrations/202612180001_compliance_foundation/migration.sql` immutable payload/review/hold and rule version guards; `apps/api/src/server.ts` server digest, content audit, correction and hold. Integration tests verify original retained, deletion/update denied, cross-tenant correction rejected. Real evidence upload/storage and approved retention/hold-release process deferred.
+- C22: app membership scope, company/site scoped relation, synthetic user creation and role-aware UI; `tests/g01-compliance.mjs` and `tests/e2e/g01.spec.ts`. Baseline REST smoke passed 0f42a8f; new scenarios pending. Database RLS, runtime role isolation and security acceptance still pending.
