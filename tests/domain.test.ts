@@ -21,3 +21,19 @@ test('G02 ToR is not a clearance and expired permit is red',()=>{
  assert.equal(permitDisplay(p,at),'TOR_ONLY');
  assert.equal(permitDisplay({...p,kind:'CTO',validUntil:new Date('2026-12-01')},at),'EXPIRED');
 });
+
+import {grams,kg,reconcile,storageState,demoTaxonomy} from '../packages/domain/operations.ts';
+test('G03 receipt variance preserved, mass balance exact and no over-dispatch',()=>{
+ const receipt={kind:'RECEIPT',weight:'11.500',residue:null},treatment={kind:'TREATMENT',weight:'11.500',residue:'2.000'},disposal={kind:'DISPOSAL',weight:'2.000',residue:null};
+ const b=reconcile('12.000',[receipt,treatment,disposal]);
+ assert.equal(b.receiptVarianceKg,'-0.500');assert.equal(b.untreatedClosingKg,'0.000');assert.equal(b.residueClosingKg,'0.000');assert.equal(b.demoTransformationKg,'9.500');
+ assert.equal(kg(grams('0.100')+grams('0.200')),'0.300');
+ assert.throws(()=>reconcile('12',[receipt,treatment,{...disposal,weight:'2.001'}]));
+});
+test('G03 age states and illustrative category matrix',()=>{
+ const at=new Date('2026-12-18T00:00:00Z');
+ assert.equal(storageState(null,at,'DEMO_RED'),'UNKNOWN_GENERATION_TIME');
+ assert.equal(storageState(new Date(at.getTime()-49*3600000),at,'DEMO_RED'),'DEMO_AGE_ALERT');
+ assert.equal(storageState(new Date(at.getTime()-3600000),at,'OTHER'),'UNKNOWN_APPLICABILITY');
+ assert.equal(demoTaxonomy.DEMO_RED,'SIM_B');
+});

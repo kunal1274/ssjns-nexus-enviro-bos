@@ -1,14 +1,15 @@
 import {PrismaClient} from '@prisma/client';
 import {hashPassword} from './password.ts';
 import {createHash} from 'node:crypto';
+import {seedOperations} from './ops-seed.ts';
 const db=new PrismaClient();
 const password=process.env.DEMO_PASSWORD;
 if(!password||password.length<14||password.startsWith('REPLACE'))throw new Error('Set DEMO_PASSWORD (14+ characters)');
 const roles={
- maker:['permit:read','permit:write','rule:read','rule:write','evidence:read','evidence:write','project:read','project:write'],
- reviewer:['permit:read','permit:review','rule:read','rule:review','evidence:read','evidence:review','evidence:hold','audit:read','project:read','project:approve'],
- admin:['permit:read','rule:read','evidence:read','audit:read','membership:manage','project:read'],
- auditor:['permit:read','rule:read','evidence:read','audit:read','project:read']
+ maker:['permit:read','permit:write','rule:read','rule:write','evidence:read','evidence:write','project:read','project:write','ops:read','ops:write','safety:read','safety:write'],
+ reviewer:['permit:read','permit:review','rule:read','rule:review','evidence:read','evidence:review','evidence:hold','audit:read','project:read','project:approve','ops:read','ops:review','safety:read','safety:review'],
+ admin:['permit:read','rule:read','evidence:read','audit:read','membership:manage','project:read','ops:read'],
+ auditor:['permit:read','rule:read','evidence:read','audit:read','project:read','ops:read']
 };
 try{
  for(const [id,permissions] of Object.entries(roles))await db.role.upsert({where:{id},update:{permissions},create:{id,permissions}});
@@ -37,5 +38,6 @@ try{
    await tx.projectCondition.createMany({data:['TOR','EIA','HEARING','EC','CTE','CTO','BMW'].map(kind=>({id:projectId+'-'+kind,...w,kind,description:'Confirm applicability, obtain actual documentation and review '+kind,owner:'Demo EHS coordinator',dueAt:new Date('2027-02-28'),scope:'EXPANSION',createdBy:'maker'}))});
   });
 
+  await seedOperations(db,tenantId,siteId);
  }
 }finally{await db.$disconnect()}

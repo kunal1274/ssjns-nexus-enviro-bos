@@ -1,4 +1,4 @@
-name: MVP validation (G01–G02)
+name: MVP validation (G01–G03)
 on: [push, pull_request]
 jobs:
   validate:
@@ -37,6 +37,15 @@ jobs:
           node tests/rest-smoke.mjs
           node tests/g01-compliance.mjs
           node tests/g02-project.mjs
+      - run: |
+          fuser -k 3001/tcp 5173/tcp || true
+          sleep 1
+          setsid npm run dev -w @enviro/api > api-g03.log 2>&1 &
+          API_PID=$!
+          trap 'kill -- -"$API_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://localhost:3001/health && break; sleep 1; done
+          curl -fsS http://localhost:3001/health
+          node tests/g03-operations.mjs
       - run: npx playwright install --with-deps chromium
       - run: |
           # Fresh process and fresh login rate limiter; do not reuse REST-phase listeners.
@@ -57,6 +66,7 @@ jobs:
           name: g01-test-evidence
           path: |
             api.log
+            api-g03.log
             web-e2e.log
             api-e2e.log
             browser-web.log

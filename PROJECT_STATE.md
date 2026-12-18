@@ -45,3 +45,6 @@ First run 50343895873 passed migrations, seed, typecheck, build and REST integra
 ```
 
 G02 L0 development checks passed on clean CI; existing MacBook upgrade, broader scenario testing and customer demo acceptance remain pending. No production or legal readiness. No merge/deployment. OpenAPI draft: docs/openapi.g02.json. G03 is next after review.
+
+## G03 candidate advancement
+User authorised G03 plus reusable interactive user journeys. G02 clean CI accepted as development dependency only; local upgrade/acceptance not observed. New feature/g03-operations-journeys branch from verified G02. Implemented synthetic customer/contracts, collection/trip/barcode/receipt/reconciliation, treatment/disposal records, incidents/safety/CAPA, daily register, sample fixtures and three scenario guides with live highlights and role-switch session resume. docs/G03_GATE_REPORT.md, docs/G03_API.md, docs/GUIDED_JOURNEYS.md. Local 10 unit tests passed; full CI pending. No production compliance or real operational commands. G04 next after review.

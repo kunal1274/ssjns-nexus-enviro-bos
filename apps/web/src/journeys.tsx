@@ -1,0 +1,61 @@
+import React,{useEffect,useState} from 'react';
+export type JourneyStep={title:string;location:'Projects'|'Operations';subtab:string;target:string;instruction:string;expected:string;role?:'maker'|'reviewer';barcode?:string;caseRef?:string};
+type Journey={id:string;title:string;subtitle:string;sample:string;icon:string;steps:JourneyStep[]};
+export type TourPosition={journeyId:string;index:number};
+export const journeys:Journey[]=[
+ {id:'project',title:'From planning to cost control',subtitle:'Review a facility expansion budget and regulatory readiness.',sample:'DEMO-EXP · illustrative ₹4 crore baseline',icon:'01',steps:[
+  {title:'Choose the expansion project',location:'Projects',subtab:'Summary',target:'project-selector',instruction:'Select DEMO-EXP · Illustrative facility expansion. The guide selects the sample for you; you can explore another project.',expected:'Project name and approved demo baseline appear.'},
+  {title:'Read the budget position',location:'Projects',subtab:'Summary',target:'project-financials',instruction:'Check approved budget, actual cost, open commitments and available budget.',expected:'Initial fixture: ₹4 crore budget, ₹20 lakh actual, ₹30 lakh open commitment. Later edits may change totals.'},
+  {title:'Review purchase commitments',location:'Projects',subtab:'PO & actuals',target:'project-orders',instruction:'Inspect PO DEMO-PO-001 and the applied cost. Compare original PO amount with outstanding commitment.',expected:'Outstanding commitment excludes the posted cost; no double counting.'},
+  {title:'Review expansion readiness',location:'Projects',subtab:'Readiness',target:'project-readiness',instruction:'Compare the recorded proposed expansion with actual authorised capacity.',expected:'Actual authorised capacity remains unknown; there is no plant activation or regulatory approval.'}
+ ]},
+ {id:'custody',title:'Barcode to residual dispatch',subtitle:'Record a synthetic healthcare collection and reconcile its custody trail.',sample:'DEMO-ROUTINE-001 (10 kg); DEMO-COMPLETE-001 (reference)',icon:'02',steps:[
+  {title:'Review the customer and contract',location:'Operations',subtab:'Customers & contracts',target:'ops-contracts',instruction:'Open the service agreement DEMO-CONTRACT-01. Note the fictional healthcare facility, allowed demo categories, service zone and rate.',expected:'The contract is linked to a customer; no invoice or real charge has been posted.'},
+  {title:'Inspect a completed trace',location:'Operations',subtab:'Barcode trace',target:'ops-trace-history',barcode:'DEMO-COMPLETE-001',instruction:'Inspect all four recorded custody stages on the completed example. The guide loads this barcode.',expected:'Collection, receipt, treatment and residual dispatch are visible with audit actors and evidence.'},
+  {title:'Select the routine barcode',location:'Operations',subtab:'Barcode trace',target:'ops-trace-selector',barcode:'DEMO-ROUTINE-001',instruction:'Select DEMO-ROUTINE-001. It starts as collected, 10 kg. If already completed, use Collections & trips → scan a fresh unique barcode on DEMO-COL-ROUTINE, choose DEMO_YELLOW and 10 kg. Then explore manually.',expected:'The selected barcode has one collection entry; repeat scans are rejected.'},
+  {title:'Record the plant receipt',location:'Operations',subtab:'Barcode trace',target:'ops-receipt-weight',barcode:'DEMO-ROUTINE-001',role:'maker',instruction:'Enter 10.000 kg in Received kg, keep a synthetic receipt reference and click Record receipt. If already received, inspect the preserved receipt instead.',expected:'Received weight 10 kg, variance 0. If the sample has aged, the independent age review is required first.'},
+  {title:'Record treatment evidence',location:'Operations',subtab:'Barcode trace',target:'ops-treatment',barcode:'DEMO-ROUTINE-001',role:'maker',instruction:'For this synthetic exercise choose SIM_A, retain the demo worker and QA references, enter 2 kg residue and select the reviewed operations fixture. Click Record demo treatment only if no review is outstanding.',expected:'Treatment input equals received weight; residue remains 2 kg. Missing evidence or mismatched demo method is blocked.'},
+  {title:'Record residual dispatch',location:'Operations',subtab:'Barcode trace',target:'ops-disposal',barcode:'DEMO-ROUTINE-001',role:'maker',instruction:'Select the current synthetic recipient, enter the residual balance (2 kg in the original scenario) and choose reviewed demo evidence. Record demo disposal.',expected:'An expired recipient or excess residual quantity is rejected; a valid demo entry reduces residue.'},
+  {title:'Verify closing mass balance',location:'Operations',subtab:'Barcode trace',target:'ops-mass-balance',barcode:'DEMO-ROUTINE-001',instruction:'Confirm 10 kg collected and received, 10 kg treated, zero untreated, and zero residual balance after the 2 kg dispatch.',expected:'The complete demo trace remains visible with source events. No physical processing or regulator submission was performed.'}
+ ]},
+ {id:'exception',title:'Resolve exceptions and CAPA',subtitle:'Investigate a receipt discrepancy, then follow an evidence-backed safety case.',sample:'DEMO-VARIANCE-001 (12 → 11.5 kg); DEMO-INC-001',icon:'03',steps:[
+  {title:'Investigate the discrepancy',location:'Operations',subtab:'Barcode trace',target:'ops-mass-balance',barcode:'DEMO-VARIANCE-001',instruction:'Read collected 12 kg, received 11.5 kg and variance −0.5 kg. Notice the unknown GPS and review requirement in the trace.',expected:'The original collected and received weights remain unchanged.'},
+  {title:'Independent exception review',location:'Operations',subtab:'Barcode trace',target:'ops-exception-review',barcode:'DEMO-VARIANCE-001',role:'reviewer',instruction:'Sign out and use reviewer@ayush-demo.invalid. The guide resumes. Select VARIANCE, give a synthetic reason and safeguard, select accepted demo evidence and record the review. Review AGE separately if flagged.',expected:'Review is appended; discrepancy remains visible. The original maker cannot approve it.'},
+  {title:'Inspect the incident case',location:'Operations',subtab:'Safety & CAPA',target:'ops-case-detail',caseRef:'DEMO-INC-001',instruction:'Open DEMO-INC-001 and inspect the owner, severity, notification task and illustrative report deadline.',expected:'An open major demo incident shows a notification task; no real notification has been sent.'},
+  {title:'Record notification and CAPA',location:'Operations',subtab:'Safety & CAPA',target:'ops-case-action',caseRef:'DEMO-INC-001',role:'maker',instruction:'Sign in as maker. Record a NOTIFICATION action using a fictional reference and accepted fixture. Repeat with CAPA and a synthetic corrective-action note.',expected:'Both entries appear in the immutable case history. Closure remains a reviewer action.'},
+  {title:'Independent closure',location:'Operations',subtab:'Safety & CAPA',target:'ops-case-close',caseRef:'DEMO-INC-001',role:'reviewer',instruction:'Switch to reviewer, enter a synthetic closure note, choose accepted evidence and click Close demo case. If already closed, inspect history.',expected:'Demo closure succeeds only after CAPA and applicable notification evidence; no legal compliance certification.'},
+  {title:'Review the daily register',location:'Operations',subtab:'Daily register',target:'ops-register',instruction:'Choose the UTC collection date, load the register and export a demo CSV if desired.',expected:'Opening and closing quantities and receipt variance are visible; export is not a regulatory filing.'}
+ ]}
+];
+const storageKey='nexus-enviro-demo-tour-v1';
+export function restoreTour():TourPosition|null{try{const t=JSON.parse(sessionStorage.getItem(storageKey)??'null');const j=journeys.find(j=>j.id===t?.journeyId);return j&&Number.isInteger(t.index)&&t.index>=0&&t.index<j.steps.length?t:null}catch{return null}}
+export function saveTour(t:TourPosition|null){try{if(t)sessionStorage.setItem(storageKey,JSON.stringify(t));else sessionStorage.removeItem(storageKey)}catch{/* no persistence available */}}
+export function getJourney(pos:TourPosition|null){return journeys.find(j=>j.id===pos?.journeyId)}
+export function JourneyLibrary({start,position}:{start:(p:TourPosition)=>void;position:TourPosition|null}){
+ return <div className="journey-library"><div className="journey-intro"><div><h2>Learn by doing</h2><p>Follow real screens and records, with guided actions, sample values and expected results. You decide when to move to the next step.</p></div><span className="status good">SYNTHETIC DATA</span></div>
+ {journeys.map(j=><section key={j.id} className="journey-card"><div className="journey-card-head"><span className="journey-icon">{j.icon}</span><div><h2>{j.title}</h2><p>{j.subtitle}</p><small>{j.sample}</small></div><button onClick={()=>start({journeyId:j.id,index:position?.journeyId===j.id?position.index:0})}>{position?.journeyId===j.id?'Resume guide':'Start guide'}</button></div>
+ <div className="journey-map" aria-label={j.title+' workflow'}>{j.steps.map((s,i)=><React.Fragment key={s.title}>{i>0&&<span className="journey-arrow" aria-hidden="true">→</span>}<button className={'journey-node '+(position?.journeyId===j.id&&position.index===i?'active':'')} onClick={()=>start({journeyId:j.id,index:i})}><span>{i+1}</span><strong>{s.title}</strong><small>{s.location} · {s.role??'read'}</small></button></React.Fragment>)}</div></section>)}
+ <p className="note">Guides navigate and highlight controls. They do not submit, reset, or manufacture transactions. Recorded demo data persists; repeated runs can inspect prior results or create fresh unique records.</p></div>
+}
+export function JourneyCoach({position,move,locate,exit,permissions}:{position:TourPosition;move:(p:TourPosition)=>void;locate:()=>void;exit:()=>void;permissions:string[]}){
+ const j=getJourney(position)!,s=j.steps[position.index],last=position.index===j.steps.length-1;
+ const [found,setFound]=useState(false);
+ const roleMissing=s.role==='maker'&&!permissions.includes('ops:write')||s.role==='reviewer'&&!permissions.includes('ops:review');
+ useEffect(()=>{
+  let active:HTMLElement|null=null,timeout:number|undefined;
+  const highlight=()=>{
+   const el=document.querySelector<HTMLElement>('[data-tour="'+s.target+'"]');
+   const fallback=s.target==='ops-receipt-weight'?document.querySelector<HTMLElement>('[data-tour="ops-receipt"]'):null;
+   const target=el??fallback;
+   if(target===active)return;
+   active?.classList.remove('journey-highlight');active=target;
+   setFound(!!target);
+   if(target){target.classList.add('journey-highlight');const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;target.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});}
+  };
+  const ob=new MutationObserver(()=>{window.clearTimeout(timeout);timeout=window.setTimeout(highlight,40)});
+  ob.observe(document.querySelector('main')??document.body,{childList:true,subtree:true});highlight();
+  return()=>{ob.disconnect();window.clearTimeout(timeout);active?.classList.remove('journey-highlight')};
+ },[position.journeyId,position.index]);
+ const progress=(position.index+1)/j.steps.length*100;
+ return <aside className="journey-coach" aria-label="Guided journey coach"><div className="coach-head"><span>GUIDED JOURNEY · {position.index+1}/{j.steps.length}</span><button className="secondary" aria-label="Exit guide" onClick={exit}>×</button></div><div className="coach-progress"><div style={{width:progress+'%'}}/></div><h2>{s.title}</h2><small>{s.location} › {s.subtab}</small><p>{s.instruction}</p>{roleMissing&&<p className="note">Switch to the {s.role} demo login for this action. Your position will resume in this browser tab.</p>}<div className="coach-expected"><strong>Expected result</strong><p>{s.expected}</p></div><div className="coach-locate"><span aria-live="polite">{found?'Highlighted on screen':'Target loading or not available to this role'}</span><button className="secondary" onClick={locate}>Locate step</button></div><div className="coach-actions"><button className="secondary" disabled={position.index===0} onClick={()=>move({...position,index:position.index-1})}>Back</button><button onClick={()=>last?exit():move({...position,index:position.index+1})}>{last?'Finish guide':'Next step'}</button></div></aside>
+}

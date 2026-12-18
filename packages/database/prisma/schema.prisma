@@ -31,6 +31,11 @@ model Site {
   tenant Tenant @relation(fields:[tenantId],references:[id])
   memberships Membership[]
   projects Project[]
+  opsCustomers OpsCustomer[]
+  opsTrips OpsTrip[]
+  opsRecipients OpsRecipient[]
+  opsCases OpsSafetyCase[]
+  opsWorkerChecks OpsWorkerCheck[]
   permits Permit[]
   rules RuleVersion[]
   evidence Evidence[]
@@ -112,6 +117,10 @@ model Evidence {
   review EvidenceReview?
   holds EvidenceHold[]
   projectConditions ProjectCondition[]
+  tripLabels OpsTrip[] @relation("TripLabel")
+  wasteEvidence OpsWasteEvent[] @relation("WasteEvidence")
+  recipientEvidence OpsRecipient[] @relation("RecipientEvidence")
+  safetyEvidence OpsSafetyAction[] @relation("SafetyEvidence")
   site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
   @@unique([tenantId,siteId,id])
 }
@@ -306,4 +315,178 @@ model ProjectMutation {
   response Json
   createdAt DateTime @default(now())
   @@id([tenantId,siteId,actorId,key])
+}
+
+model OpsCustomer {
+ id String @id
+ tenantId String
+ siteId String
+ code String
+ name String
+ serviceZone String
+ contactRef String
+ site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
+ contracts OpsContract[]
+ @@unique([tenantId,siteId,id])
+ @@unique([tenantId,siteId,code])
+}
+model OpsContract {
+ id String @id
+ tenantId String
+ siteId String
+ customerId String
+ reference String
+ starts DateTime
+ ends DateTime
+ chargingMethod String
+ demoRate Decimal @db.Decimal(14,2)
+ categories String[]
+ customer OpsCustomer @relation(fields:[tenantId,siteId,customerId],references:[tenantId,siteId,id])
+ collections OpsCollection[]
+ @@unique([tenantId,siteId,id])
+ @@unique([tenantId,siteId,reference])
+}
+model OpsTrip {
+ id String @id
+ tenantId String
+ siteId String
+ reference String
+ vehicleRef String
+ driverRef String
+ serviceZone String
+ gpsLat Decimal? @db.Decimal(9,6)
+ gpsLon Decimal? @db.Decimal(9,6)
+ labelEvidenceId String?
+ site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
+ labelEvidence Evidence? @relation("TripLabel",fields:[tenantId,siteId,labelEvidenceId],references:[tenantId,siteId,id],onDelete:Restrict)
+ collections OpsCollection[]
+ @@unique([tenantId,siteId,id])
+ @@unique([tenantId,siteId,reference])
+}
+model OpsCollection {
+ id String @id
+ tenantId String
+ siteId String
+ contractId String
+ tripId String
+ reference String
+ dueAt DateTime
+ status String @default("SCHEDULED")
+ createdBy String
+ contract OpsContract @relation(fields:[tenantId,siteId,contractId],references:[tenantId,siteId,id])
+ trip OpsTrip @relation(fields:[tenantId,siteId,tripId],references:[tenantId,siteId,id])
+ packages OpsWaste[]
+ cases OpsSafetyCase[]
+ @@unique([tenantId,siteId,id])
+ @@unique([tenantId,siteId,reference])
+}
+model OpsWaste {
+ id String @id
+ tenantId String
+ siteId String
+ collectionId String
+ barcode String
+ barcodeSource String
+ category String
+ taxonomyVersion String
+ generatedAt DateTime?
+ collectedAt DateTime @default(now())
+ collectedKg Decimal @db.Decimal(12,3)
+ createdBy String
+ collection OpsCollection @relation(fields:[tenantId,siteId,collectionId],references:[tenantId,siteId,id])
+ events OpsWasteEvent[]
+ cases OpsSafetyCase[]
+ @@unique([tenantId,siteId,id])
+ @@unique([tenantId,siteId,barcode])
+}
+model OpsWasteEvent {
+ id String @id
+ tenantId String
+ siteId String
+ wasteId String
+ kind String
+ weight Decimal? @db.Decimal(12,3)
+ residue Decimal? @db.Decimal(12,3)
+ evidenceId String?
+ recipientId String?
+ data Json
+ createdBy String
+ createdAt DateTime @default(now())
+ waste OpsWaste @relation(fields:[tenantId,siteId,wasteId],references:[tenantId,siteId,id])
+ evidence Evidence? @relation("WasteEvidence",fields:[tenantId,siteId,evidenceId],references:[tenantId,siteId,id],onDelete:Restrict)
+ recipient OpsRecipient? @relation(fields:[tenantId,siteId,recipientId],references:[tenantId,siteId,id],onDelete:Restrict)
+ @@index([tenantId,siteId,wasteId,createdAt])
+}
+model OpsRecipient {
+ id String @id
+ tenantId String
+ siteId String
+ name String
+ scope String
+ validUntil DateTime
+ evidenceId String
+ site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
+ evidence Evidence @relation("RecipientEvidence",fields:[tenantId,siteId,evidenceId],references:[tenantId,siteId,id])
+ events OpsWasteEvent[]
+ @@unique([tenantId,siteId,id])
+}
+model OpsSafetyCase {
+ id String @id
+ tenantId String
+ siteId String
+ reference String
+ kind String
+ severity String
+ description String
+ owner String
+ dueAt DateTime
+ occurredAt DateTime
+ notificationDueAt DateTime?
+ collectionId String?
+ wasteId String?
+ createdBy String
+ site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
+ collection OpsCollection? @relation(fields:[tenantId,siteId,collectionId],references:[tenantId,siteId,id],onDelete:Restrict)
+ waste OpsWaste? @relation(fields:[tenantId,siteId,wasteId],references:[tenantId,siteId,id],onDelete:Restrict)
+ actions OpsSafetyAction[]
+ @@unique([tenantId,siteId,id])
+ @@unique([tenantId,siteId,reference])
+}
+model OpsSafetyAction {
+ id String @id
+ tenantId String
+ siteId String
+ caseId String
+ kind String
+ note String
+ evidenceId String?
+ createdBy String
+ createdAt DateTime @default(now())
+ case OpsSafetyCase @relation(fields:[tenantId,siteId,caseId],references:[tenantId,siteId,id])
+ evidence Evidence? @relation("SafetyEvidence",fields:[tenantId,siteId,evidenceId],references:[tenantId,siteId,id],onDelete:Restrict)
+ @@index([tenantId,siteId,caseId,createdAt])
+}
+model OpsWorkerCheck {
+ id String @id
+ tenantId String
+ siteId String
+ workerRef String
+ trainingUntil DateTime?
+ ppeReady Boolean
+ healthFitness String
+ vaccinationStatus String
+ createdAt DateTime @default(now())
+ createdBy String
+ site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
+ @@index([tenantId,siteId,workerRef,createdAt])
+}
+model OpsMutation {
+ tenantId String
+ siteId String
+ actorId String
+ key String
+ digest String
+ response Json
+ createdAt DateTime @default(now())
+ @@id([tenantId,siteId,actorId,key])
 }
