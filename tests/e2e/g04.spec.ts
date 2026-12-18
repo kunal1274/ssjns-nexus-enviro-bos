@@ -29,4 +29,10 @@ test('annual reporting surfaces missing evidence and reviewed historical dataset
  await page.getByRole('button',{name:'Reconcile annual sources'}).click();
  await expect(page.getByText('Synthetic operational dataset is eligible',{exact:false})).toBeVisible();
  await expect(page.getByRole('heading',{name:'Reconciled dataset · '+historicalYear})).toBeVisible();
+ await page.getByRole('button',{name:'Report register',exact:true}).click();
+ await page.getByLabel('Report version').selectOption({index:1});
+ await page.getByRole('button',{name:'Annual working paper',exact:true}).click();
+ const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download working paper'}).click()]);
+ const data=JSON.parse(await (await import('node:fs/promises')).readFile((await download.path())!,'utf8'));
+ expect(data.reportVersion).toBeNull();expect(data.review).toBeNull();expect(data.submissionStatus).toBe('NOT_SUBMITTED');
 });
