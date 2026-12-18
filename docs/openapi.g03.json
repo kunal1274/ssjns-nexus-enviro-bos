@@ -1,0 +1,1683 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Nexus Enviro BOS G03",
+    "version": "0.3.0",
+    "description": "Draft L0 synthetic operations; full response conformance and production legal/security approval pending."
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/sites/{siteId}/operations": {
+      "get": {
+        "summary": "Master and operational registers",
+        "description": "Synthetic L0 only. Permission ops:read.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        }
+      }
+    },
+    "/sites/{siteId}/operations/trace": {
+      "get": {
+        "summary": "Trace barcode with event history and mass balance",
+        "description": "Synthetic L0 only. Permission ops:read.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "barcode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        }
+      }
+    },
+    "/sites/{siteId}/operations/register": {
+      "get": {
+        "summary": "UTC daily category totals and barcode detail",
+        "description": "Synthetic L0 only. Permission ops:read.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        }
+      }
+    },
+    "/sites/{siteId}/operations/cases": {
+      "get": {
+        "summary": "Safety case and action history",
+        "description": "Synthetic L0 only. Permission safety:read.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create safety case",
+        "description": "Synthetic L0 only. Permission safety:write.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "201": {
+            "description": "Transactional record with audit and outbox"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "INCIDENT",
+                      "INSPECTION",
+                      "NOTICE",
+                      "NEAR_MISS"
+                    ]
+                  },
+                  "severity": {
+                    "type": "string",
+                    "enum": [
+                      "NORMAL",
+                      "MAJOR"
+                    ]
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "occurredAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "dueAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "wasteId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "reference",
+                  "kind",
+                  "severity",
+                  "description",
+                  "owner",
+                  "occurredAt",
+                  "dueAt"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{siteId}/operations/workers": {
+      "get": {
+        "summary": "Restricted synthetic readiness statuses",
+        "description": "Synthetic L0 only. Permission safety:read.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        }
+      },
+      "post": {
+        "summary": "Append restricted synthetic worker readiness snapshot",
+        "description": "Synthetic L0 only. Permission safety:write.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "201": {
+            "description": "Transactional record with audit and outbox"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "workerRef": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "trainingUntil": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "ppeReady": {
+                    "type": "boolean"
+                  },
+                  "healthFitness": {
+                    "type": "string",
+                    "enum": [
+                      "DEMO_READY",
+                      "UNKNOWN"
+                    ]
+                  },
+                  "vaccinationStatus": {
+                    "type": "string",
+                    "enum": [
+                      "DEMO_RECORDED",
+                      "UNKNOWN"
+                    ]
+                  }
+                },
+                "required": [
+                  "workerRef",
+                  "trainingUntil",
+                  "ppeReady",
+                  "healthFitness",
+                  "vaccinationStatus"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{siteId}/operations/customers": {
+      "post": {
+        "summary": "Create synthetic healthcare customer",
+        "description": "Synthetic L0 only. Permission ops:write.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "201": {
+            "description": "Transactional record with audit and outbox"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "serviceZone": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "contactRef": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "code",
+                  "name",
+                  "serviceZone",
+                  "contactRef"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{siteId}/operations/contracts": {
+      "post": {
+        "summary": "Create demo contract",
+        "description": "Synthetic L0 only. Permission ops:write.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "201": {
+            "description": "Transactional record with audit and outbox"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "customerId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "starts": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "ends": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "chargingMethod": {
+                    "type": "string",
+                    "enum": [
+                      "PER_KG",
+                      "PER_COLLECTION",
+                      "FIXED_MONTHLY"
+                    ]
+                  },
+                  "demoRate": {
+                    "type": "string",
+                    "pattern": "^\\d{1,12}(\\.\\d{1,2})?$"
+                  },
+                  "categories": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 4,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "DEMO_YELLOW",
+                        "DEMO_RED",
+                        "DEMO_WHITE",
+                        "DEMO_BLUE"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "customerId",
+                  "reference",
+                  "starts",
+                  "ends",
+                  "chargingMethod",
+                  "demoRate",
+                  "categories"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{siteId}/operations/trips": {
+      "post": {
+        "summary": "Create simulated trip",
+        "description": "Synthetic L0 only. Permission ops:write.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "201": {
+            "description": "Transactional record with audit and outbox"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "vehicleRef": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "driverRef": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "serviceZone": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "gpsLat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "gpsLon": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  "labelEvidenceId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "reference",
+                  "vehicleRef",
+                  "driverRef",
+                  "serviceZone"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{siteId}/operations/collections": {
+      "post": {
+        "summary": "Schedule demo collection",
+        "description": "Synthetic L0 only. Permission ops:write.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "201": {
+            "description": "Transactional record with audit and outbox"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reference": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "contractId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "tripId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "dueAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "reference",
+                  "contractId",
+                  "tripId",
+                  "dueAt"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{siteId}/operations/collections/{collectionId}/scan": {
+      "post": {
+        "summary": "Register unique barcode",
+        "description": "Synthetic L0 only. Permission ops:write.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "collectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "201": {
+            "description": "Transactional record with audit and outbox"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "barcode": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "barcodeSource": {
+                    "type": "string",
+                    "enum": [
+                      "LOCAL_DEMO",
+                      "EXTERNAL_DEMO"
+                    ]
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "DEMO_YELLOW",
+                      "DEMO_RED",
+                      "DEMO_WHITE",
+                      "DEMO_BLUE"
+                    ]
+                  },
+                  "generatedAt": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "collectedKg": {
+                    "type": "string",
+                    "pattern": "^\\d{1,9}(\\.\\d{1,3})?$"
+                  }
+                },
+                "required": [
+                  "barcode",
+                  "barcodeSource",
+                  "category",
+                  "generatedAt",
+                  "collectedKg"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{siteId}/operations/collections/{collectionId}/missed": {
+      "post": {
+        "summary": "Record overdue missed visit and case",
+        "description": "Synthetic L0 only. Permission ops:write.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "collectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "201": {
+            "description": "Transactional record with audit and outbox"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "reason",
+                  "owner"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{siteId}/operations/waste/{wasteId}/receipt": {
+      "post": {
+        "summary": "Record receipt weight",
+        "description": "Synthetic L0 only. Permission ops:write.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "wasteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "201": {
+            "description": "Transactional record with audit and outbox"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "receivedKg": {
+                    "type": "string",
+                    "pattern": "^\\d{1,9}(\\.\\d{1,3})?$"
+                  },
+                  "reference": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "receivedKg",
+                  "reference"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{siteId}/operations/waste/{wasteId}/exception-review": {
+      "post": {
+        "summary": "Independent synthetic exception review",
+        "description": "Synthetic L0 only. Permission ops:review.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "wasteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "201": {
+            "description": "Transactional record with audit and outbox"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "issue": {
+                    "type": "string",
+                    "enum": [
+                      "VARIANCE",
+                      "AGE"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "safeguard": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "evidenceId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "issue",
+                  "reason",
+                  "safeguard",
+                  "evidenceId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{siteId}/operations/waste/{wasteId}/treatment": {
+      "post": {
+        "summary": "Record synthetic treatment result",
+        "description": "Synthetic L0 only. Permission ops:write.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "wasteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "201": {
+            "description": "Transactional record with audit and outbox"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "SIM_A",
+                      "SIM_B",
+                      "SIM_C",
+                      "SIM_D"
+                    ]
+                  },
+                  "equipmentRef": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "workerRef": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "procedureVersion": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "measurementRef": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "testOutcome": {
+                    "type": "string",
+                    "enum": [
+                      "DEMO_ACCEPTED"
+                    ]
+                  },
+                  "residueKg": {
+                    "type": "string",
+                    "pattern": "^\\d{1,9}(\\.\\d{1,3})?$"
+                  },
+                  "evidenceId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "method",
+                  "equipmentRef",
+                  "workerRef",
+                  "procedureVersion",
+                  "measurementRef",
+                  "testOutcome",
+                  "residueKg",
+                  "evidenceId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{siteId}/operations/recipients": {
+      "post": {
+        "summary": "Register synthetic recipient",
+        "description": "Synthetic L0 only. Permission ops:write.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "201": {
+            "description": "Transactional record with audit and outbox"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "DEMO_RESIDUE"
+                    ]
+                  },
+                  "validUntil": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "evidenceId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "name",
+                  "scope",
+                  "validUntil",
+                  "evidenceId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{siteId}/operations/waste/{wasteId}/disposal": {
+      "post": {
+        "summary": "Record synthetic residual dispatch",
+        "description": "Synthetic L0 only. Permission ops:write.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "wasteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "201": {
+            "description": "Transactional record with audit and outbox"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "recipientId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "dispatchedKg": {
+                    "type": "string",
+                    "pattern": "^\\d{1,9}(\\.\\d{1,3})?$"
+                  },
+                  "acknowledgement": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "evidenceId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "recipientId",
+                  "dispatchedKg",
+                  "acknowledgement",
+                  "evidenceId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{siteId}/operations/cases/{caseId}/actions": {
+      "post": {
+        "summary": "Record notification or CAPA evidence",
+        "description": "Synthetic L0 only. Permission safety:write.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "201": {
+            "description": "Transactional record with audit and outbox"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "NOTIFICATION",
+                      "CAPA"
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "evidenceId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "kind",
+                  "note",
+                  "evidenceId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{siteId}/operations/cases/{caseId}/close": {
+      "post": {
+        "summary": "Independent synthetic closure",
+        "description": "Synthetic L0 only. Permission safety:review.",
+        "parameters": [
+          {
+            "name": "siteId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "caseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read or idempotent replay"
+          },
+          "201": {
+            "description": "Transactional record with audit and outbox"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Invalid session"
+          },
+          "403": {
+            "description": "Scope/permission denied"
+          },
+          "404": {
+            "description": "Scoped record not found"
+          },
+          "409": {
+            "description": "State or duplicate conflict"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "evidenceId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "note",
+                  "evidenceId"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

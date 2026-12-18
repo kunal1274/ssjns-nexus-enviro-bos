@@ -5,3 +5,6 @@ User Journeys menu → choose one of 3 workflows, or select any step node. The c
 3. Exception/CAPA: DEMO-VARIANCE-001 (12 kg collected, 11.5 kg receipt) → independent variance/age review → DEMO-INC-001 → maker notification/CAPA record → reviewer closure → daily register.
 Actions are real REST transactions. Guides do not submit, reset, bypass RBAC or mark tests passed. No actual waste processing, real regulator notification or government authorisation. Manual test record should capture current state, role, action, observed result and evidence/trace IDs. For fresh reruns, create new unique records or use a separate disposable demo DB; never reset the existing volume.
 Implementation registry: apps/web/src/journeys.tsx; anchors in projects.tsx and operations.tsx. New G04–G08 journeys can add entries and anchors without rewriting the navigation engine.
+
+## Browser evidence
+GitHub Actions run 50349866792 succeeded; tests/e2e/g03.spec.ts tested project menu and highlights, record receipt, guide step navigation, role warning and resumed review after sign-out/sign-in. Tests verify representative path, not every step or device size. Manual acceptance remains required.
