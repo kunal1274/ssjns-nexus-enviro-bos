@@ -222,3 +222,5 @@ G04 CI observed on d0768d525bc364ba1989f6f1990454d7b1fe2f62: run 50365487453 suc
 
 ## G05 implementation candidate (C22 / C23 / C26)
 Authenticated, read-only actual MCP adapter; shared domain calculations, strict input validation and scope enforcement, source IDs, as-of and unknown status, no regulatory certification; no arbitrary query or actuator. ToolExecution metadata is append-only and included in backup manifest. Tests: tests/g05-mcp.mjs and tests/e2e/g05.spec.ts. CI pending; production OAuth/TLS/RLS, independent legal review, and security acceptance remain open.
+
+G05 evidence: workflow run 50369166405 green at code 1187c0b. C22 cross-tenant and site denial, permission-filtered tools and audit immutability passed via actual SDK. C23 no unsupported write/SQL tools, strict arguments, no business mutation, source references and explicit unknown scope passed. C26 unknown compliance calendar and permit scope passed. App and native isolated recovery plus browser journey passed. This is synthetic control verification, not certification.
