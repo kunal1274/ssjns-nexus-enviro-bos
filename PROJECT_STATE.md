@@ -136,3 +136,6 @@ User authorized continuation toward MVP with architecture continuity. Feature br
 
 ### G05 verification — passed
 Code commit 1187c0b1ebdb0cce03c885edfb4c98b3cc1b3a3b; GitHub Actions run 50369166405 completed successfully (https://github.com/kunal1274/ssjns-nexus-enviro-bos/actions/runs/50369166405). Clean migration, repeat seed, 13 domain tests, TypeScript/build, G01–G04 REST integration, G05 actual MCP SDK permission and trace tests, tenant/full isolated app recovery, native Linux Compose recovery, and eight browser scenarios passed. No user MacBook upgrade, production security acceptance, live LLM or hardware integration verified. G06 simulated telemetry next.
+
+## G06 simulated telemetry candidate — 19 December 2026
+User authorized continuing from verified G05. Branch feature/g06-simulated-telemetry, G05 evidence commit c3345ee. Four additive models, strict simulator event writer, append-only raw sample and range/calibration reference, current freshness separated from period summaries, scoped equipment and monitoring queries, two more actual MCP tools, Monitoring & IoT menu, seventh guided journey. Distinct missing/overdue/stale/quality/unit/calibration/illustrative threshold alerts. Local 15/15 domain tests; full CI pending. No actual hardware, legal limits, statutory averages or external agent. See docs/G06_TELEMETRY.md. G07 verification next.

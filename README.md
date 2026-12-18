@@ -1,7 +1,7 @@
-# Nexus Enviro BOS — G05 read-only AI & MCP candidate
+# Nexus Enviro BOS — G06 simulated telemetry candidate
 Ratxen | Ayush Envirotech synthetic sales demonstration | **Not production ready**.
 
-The G00 plan, G01 foundation, G02 project controls and G03 operations/journeys are documented in `docs/` and `PROJECT_STATE.md`. G04 extends G03 administration with draft billing, simulated receivables and compliance working papers without merging main. See docs/G04_GATE_REPORT.md and docs/G04_ARCHITECTURE_CONTINUITY.md. G05 introduces a live local MCP tool explorer, scoped execution audit and an additional guided journey. See [G05 MCP guide](docs/G05_MCP.md). All permits, customer and operational records are synthetic; no legal authorisation or production activation.
+The G00 plan, G01 foundation, G02 project controls and G03 operations/journeys are documented in `docs/` and `PROJECT_STATE.md`. G04 extends G03 administration with draft billing, simulated receivables and compliance working papers without merging main. See docs/G04_GATE_REPORT.md and docs/G04_ARCHITECTURE_CONTINUITY.md. G05 introduces a live local MCP tool explorer, scoped execution audit and an additional guided journey. See [G05 MCP guide](docs/G05_MCP.md). G06 extends MCP and REST with a simulator-only monitoring workspace and telemetry history. See [G06 simulation guide](docs/G06_TELEMETRY.md). All permits, customer and operational records are synthetic; no legal authorisation or production activation.
 
 ## Run locally
 See [On-premise administration and installation](docs/ON_PREMISE_ADMIN.md) for Windows, macOS and Ubuntu.

@@ -1,3 +1,4 @@
+import {registerTelemetry} from './telemetry.ts';
 import {registerMcp} from './mcp.ts';
 import {registerProjects} from './projects.ts';
 import {registerOperations} from './operations.ts';
@@ -110,5 +111,6 @@ registerOperations(app,db,scope);
 registerAdministration(app,db,scope);
 registerCommercial(app,db,scope);
 registerMcp(app,db,scope);
+registerTelemetry(app,db,scope);
 app.use((err:any,_req:Request,res:Response,_next:NextFunction)=>{const status=err instanceof z.ZodError?400:err.status??(['P2002','P2003','P2004'].includes(err.code)?409:500);if(status>=500)log.error({traceId:res.locals.traceId,code:err.code??'INTERNAL'},'request failed');res.status(status).json({error:status>=500?'Internal error':err instanceof z.ZodError?'Invalid request':['P2002','P2003','P2004'].includes(err.code)?'Database constraint conflict':err.message,traceId:res.locals.traceId})});
 if(process.env.NODE_ENV==='production')throw Error('MVP demo only; production launch blocked');app.listen(Number(process.env.PORT??3001),'0.0.0.0');

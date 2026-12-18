@@ -8,7 +8,7 @@ test('MCP guided discovery and live project budget with source references',async
  await page.getByRole('button',{name:/Connect to MCP/}).click();
  await expect(page.locator('[data-tour="mcp-connect"]')).toHaveClass(/journey-highlight/);
  await page.getByRole('button',{name:'Connect & discover tools'}).click();
- await expect(page.getByText('11 accessible tools')).toBeVisible();
+ await expect(page.getByText('13 accessible tools')).toBeVisible();
  await page.getByRole('button',{name:/get project budget summary/}).click();
  await page.getByLabel('projectId',{exact:true}).selectOption('ayush-demo-demo-expansion');
  await page.getByRole('button',{name:'Run selected tool'}).click();

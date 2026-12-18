@@ -20,7 +20,7 @@ try{
  assert.equal((await raw(maker,endpoint,{Origin:'https://evil.invalid'})).status,403);
  assert.equal((await raw(maker,base+'/sites/site-02/mcp')).status,403);
  const [mc,ac,oc,sc]=await Promise.all([connect(maker),connect(auditor),connect(other),connect(admin,base+'/sites/site-02/mcp')]);
- const init=(await mc.listTools()).tools;assert.equal(init.length,11);assert.ok(init.every(t=>t.annotations?.readOnlyHint));assert.ok(!init.some(t=>/monitoring|equipment|sql|write|command/.test(t.name)));
+ const init=(await mc.listTools()).tools;assert.equal(init.length,13);assert.ok(init.every(t=>t.annotations?.readOnlyHint));assert.ok(!init.some(t=>/sql|write|command/.test(t.name)));
  assert.ok(!(await ac.listTools()).tools.some(t=>t.name==='get_incident_status'));
  const mutationsBefore=await Promise.all([db.draftInvoice.count(),db.projectCost.count(),db.opsWasteEvent.count(),db.outboxEvent.count()]);
  const rec=await invoke(mc,'list_accessible_records',{});assert.ok(rec.data.projects.some(x=>x.id==='ayush-demo-demo-expansion'));assert.ok(!rec.data.projects.some(x=>x.id.startsWith('other-demo')));
@@ -46,5 +46,5 @@ try{
  const audit=await db.toolExecution.findUniqueOrThrow({where:{id:budget.executionId}});assert.equal(audit.tenantId,'ayush-demo');assert.equal(audit.siteId,'site-01');assert.equal(audit.outcome,'SUCCESS');assert.equal(audit.traceId,budget.traceId);assert.ok(audit.sourceCount>0);
  assert.ok(await db.auditEvent.findFirst({where:{entityId:budget.executionId,action:'MCP_TOOL_SUCCESS'}}));
  await assert.rejects(db.toolExecution.update({where:{id:audit.id},data:{outcome:'ERROR'}}));
- console.log('G05 real MCP SDK: 11 tools, REST parity, permissions, tenant/site isolation, strict inputs, audit immutability, no business writes verified');
+ console.log('G05 real MCP SDK: 13 tools, REST parity, permissions, tenant/site isolation, strict inputs, audit immutability, no business writes verified');
 }finally{await Promise.allSettled(clients.map(c=>c.close()));await db.$disconnect()}

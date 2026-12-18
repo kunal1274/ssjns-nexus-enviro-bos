@@ -58,3 +58,24 @@ test('C26 unavailable evidence is never verified and missing applicability remai
  assert.equal(complianceState({now,due:new Date('2026-01-01Z'),complete:true,applicabilityKnown:true}),'OVERDUE');
  assert.equal(complianceState({now,due:null,complete:false,applicabilityKnown:false,notApplicableReason:'Reviewed justification'}),'NOT_APPLICABLE');
 });
+
+import {assessMeasurement,freshness} from '../packages/domain/telemetry.ts';
+test('G06 synthetic bands, exact decimals and bad quality never imply pass',()=>{
+ const p={unit:'demo-index',minValue:'0',maxValue:'80.000'},c={validFrom:new Date('2026-01-01'),validUntil:new Date('2026-12-31'),evidenceAccepted:true};
+ const d={unit:'demo-index',value:'80.000',quality:'GOOD',observedAt:at};
+ assert.equal(assessMeasurement(d,p,c),'SIMULATED_WITHIN_RANGE');
+ assert.equal(assessMeasurement({...d,value:'80.001'},p,c),'SIMULATED_EXCEEDANCE');
+ assert.equal(assessMeasurement({...d,unit:'wrong'},p,c),'INVALID_UNIT');
+ assert.equal(assessMeasurement({...d,quality:'BAD'},p,c),'QUALITY_UNKNOWN');
+ assert.equal(assessMeasurement(d,p,null),'CALIBRATION_UNKNOWN');
+ assert.equal(assessMeasurement(d,p,{...c,evidenceAccepted:false}),'CALIBRATION_UNKNOWN');
+ assert.equal(assessMeasurement(d,p,{...c,validUntil:new Date('2026-01-02')}),'CALIBRATION_EXPIRED');
+});
+test('G06 absent, stale and overdue sample are distinct, freshness independent of report period',()=>{
+ assert.equal(freshness(null,at,60,'SENSOR'),'NO_DATA');
+ assert.equal(freshness(null,at,60,'LAB_SAMPLE'),'MISSING_SAMPLE');
+ assert.equal(freshness(new Date(at.getTime()-61*60000),at,60,'SENSOR'),'STALE');
+ assert.equal(freshness(new Date(at.getTime()-61*60000),at,60,'LAB_SAMPLE'),'OVERDUE_SAMPLE');
+ assert.equal(freshness(new Date(at.getTime()-60*60000),at,60,'SENSOR'),'FRESH');
+ assert.equal(freshness(new Date(at.getTime()+1),at,60,'SENSOR'),'FUTURE_TIMESTAMP');
+});

@@ -1,4 +1,4 @@
-name: MVP validation (G01–G05 MCP foundation)
+name: MVP validation (G01–G06 simulated telemetry)
 on: [push, pull_request]
 jobs:
   validate:
@@ -70,6 +70,16 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://localhost:3001/health && break; sleep 1; done
           curl -fsS http://localhost:3001/health
           node tests/g05-mcp.mjs || { cat api-g05.log; exit 1; }
+      - name: G06 simulated telemetry integration
+        run: |
+          fuser -k 3001/tcp 5173/tcp || true
+          sleep 1
+          setsid npm run dev -w @enviro/api > api-g06.log 2>&1 &
+          API_PID=$!
+          trap 'kill -- -"$API_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://localhost:3001/health && break; sleep 1; done
+          curl -fsS http://localhost:3001/health
+          node tests/g06-telemetry.mjs || { cat api-g06.log; exit 1; }
       - run: |
           set -euo pipefail
           for mode in tenant full; do
@@ -126,6 +136,7 @@ jobs:
             api-g03.log
             api-g04.log
             api-g05.log
+            api-g06.log
             api-recovery-*.log
             web-e2e.log
             api-e2e.log

@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-export type JourneyStep={title:string;location:'Projects'|'Operations'|'Commercial'|'Reports'|'AI & MCP';subtab:string;target:string;instruction:string;expected:string;role?:'maker'|'reviewer';barcode?:string;caseRef?:string};
+export type JourneyStep={title:string;location:'Projects'|'Operations'|'Commercial'|'Reports'|'AI & MCP'|'Monitoring & IoT';subtab:string;target:string;instruction:string;expected:string;role?:'maker'|'reviewer';barcode?:string;caseRef?:string};
 type Journey={id:string;title:string;subtitle:string;sample:string;icon:string;steps:JourneyStep[]};
 export type TourPosition={journeyId:string;index:number};
 export const journeys:Journey[]=[
@@ -43,6 +43,13 @@ export const journeys:Journey[]=[
   {title:'Choose the project budget tool',location:'AI & MCP',subtab:'',target:'mcp-catalog',instruction:'Select get project budget summary, then choose the synthetic expansion project.',expected:'Only authorised tools and scoped record choices are shown.'},
   {title:'Run a read-only request',location:'AI & MCP',subtab:'',target:'mcp-run',instruction:'Click Run selected tool. Compare the budget and actuals with Projects.',expected:'A live result with execution ID, source references and exact values; no business mutation.'},
   {title:'Inspect traceability',location:'AI & MCP',subtab:'',target:'mcp-result',instruction:'Expand Source IDs and audit trace. Try trace waste barcode for DEMO-COMPLETE-001. Review unknown compliance through get permit scope.',expected:'Data, scope, limitations and source references are explicit; no AI or regulatory claims.'}
+ ]},
+ {id:'telemetry',title:'Monitor simulated plant and environmental signals',subtitle:'Distinguish missing, stale, calibration and illustrative range alerts, then test an append-only event.',sample:'SIM-STACK · illustrative sample index; SIM-ETP · missing lab sample',icon:'07',steps:[
+  {title:'Open the monitoring overview',location:'Monitoring & IoT',subtab:'',target:'telemetry-overview',instruction:'Inspect the sample freshness and attention counts; switch from 24 hours to 7 days to compare history.',expected:'The current freshness remains independent of the historical period.'},
+  {title:'Compare different alerts',location:'Monitoring & IoT',subtab:'',target:'telemetry-points',instruction:'Inspect the stack index, missing ETP pH sample, overdue ambient sample and expired flow calibration.',expected:'Different reasons remain visible and missing evidence never becomes a pass.'},
+  {title:'Inspect gateway reporting',location:'Monitoring & IoT',subtab:'',target:'telemetry-equipment',instruction:'Review existing and proposed gateway scopes and freshness. These are simulated observations, not physical operating states.',expected:'Proposed expansion has no data; physical equipment status remains unknown.'},
+  {title:'Replay a simulated event',location:'Monitoring & IoT',subtab:'',target:'telemetry-replay',role:'maker',instruction:'Choose Stack sample index. Record an incompatible unit or illustrative exceedance. Replay the same event ID to verify duplicate protection.',expected:'Raw record is retained, bad data is not accepted as within range, and duplicate does not create a second record.'},
+  {title:'Compare via MCP',location:'AI & MCP',subtab:'',target:'mcp-connect',instruction:'Connect and discover tools; choose get monitoring summary (24h) or get equipment status. Run the selected tool.',expected:'The same scoped results and source IDs are available to a future AI agent.'}
  ]}
 ];
 const storageKey='nexus-enviro-demo-tour-v1';

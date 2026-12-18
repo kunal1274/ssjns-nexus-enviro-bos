@@ -1,4 +1,4 @@
-# On-premise administration — G05 branch (G03 administration retained)
+# On-premise administration — G06 branch (G03 administration retained)
 
 This is a synthetic sales/development environment, not a hardened production installer. Hostinger, real plant systems, external access, and production cutover are expressly out of this gate. Keep the repository private before storing customer-specific material. Never put real data, .env, recovery archives, credentials or customer attachments in Git. Use encrypted storage and a separate physical/offsite backup location.
 
@@ -7,7 +7,7 @@ This is a synthetic sales/development environment, not a hardened production ins
 1. Install Git and Docker Desktop on macOS/Windows (WSL2 backend on Windows), or Docker Engine plus Docker Compose v2 on Ubuntu. Start Docker. Node.js 22+ is optional for host build/testing. Verify with `git --version`, `docker version`, `docker compose version`.
 2. From parent directory:
    ```bash
-   git clone --branch feature/g05-ai-mcp https://github.com/kunal1274/ssjns-nexus-enviro-bos.git
+   git clone --branch feature/g06-simulated-telemetry https://github.com/kunal1274/ssjns-nexus-enviro-bos.git
    cd ssjns-nexus-enviro-bos
    ```
 3. From the repo root, copy .env.example to .env (`cp .env.example .env` on Bash; `Copy-Item .env.example .env` on PowerShell). Set POSTGRES_PASSWORD, DATABASE_URL and DATABASE_URL_DOCKER consistently (URL-encode reserved characters); generate strong unique JWT_SECRET (32+ random bytes) and DEMO_PASSWORD (14+ chars). The example is deliberately not usable as-is. Do not modify/replace an existing .env without reviewing it. Docker PostgreSQL creation-time password is not automatically rotated by editing .env after initial provisioning.
@@ -65,4 +65,4 @@ Only restore trusted pg_dump custom archives from this deployment/version; Postg
 ## Barcode demo
 Operations > Collections & trips: generate unique local Code 128 identifier, print/download PNG, record package against a collection; use image upload or USB scanner keyboard input, or camera where permission and secure context permit. Operations > Trace & receipt: scan or enter identifier then look up recorded custody chain. Local labels are synthetic; external formats are not certified and duplicate identifiers are still rejected by the server. Barcode images/video decoded locally; camera hardware, print quality and actual regulatory barcode compatibility require manual testing.
 
-G05 upgrade: take native backup first, switch to feature/g05-ai-mcp and rebuild. Recovery snapshots are migration-manifest-specific; restore a pre-G04 archive in the matching G03 release, then forward migrate separately.
+G06 upgrade: take native backup first, switch to feature/g06-simulated-telemetry and rebuild. Recovery snapshots are migration-manifest-specific; restore a pre-G04 archive in the matching G03 release, then forward migrate separately.

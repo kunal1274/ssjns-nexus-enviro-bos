@@ -40,6 +40,7 @@ model Site {
   reportRuns ReportRun[]
   commercialMutations CommercialMutation[]
  toolExecutions ToolExecution[]
+ telemetryDevices TelemetryDevice[]
   permits Permit[]
   rules RuleVersion[]
   evidence Evidence[]
@@ -126,6 +127,7 @@ model Evidence {
   recipientEvidence OpsRecipient[] @relation("RecipientEvidence")
   safetyEvidence OpsSafetyAction[] @relation("SafetyEvidence")
   reportCoverage ReportRun[] @relation("ReportCoverage")
+  telemetryCalibrations TelemetryCalibration[]
   site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
   @@unique([tenantId,siteId,id])
 }
@@ -616,4 +618,72 @@ model ToolExecution {
  createdAt DateTime @default(now())
  site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
  @@index([tenantId,siteId,createdAt])
+}
+
+model TelemetryDevice {
+ id String @id
+ tenantId String
+ siteId String
+ code String
+ name String
+ scope String
+ simulation Boolean @default(true)
+ site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
+ points MonitoringPoint[]
+ @@unique([tenantId,siteId,id])
+ @@unique([tenantId,siteId,code])
+}
+model MonitoringPoint {
+ id String @id
+ tenantId String
+ siteId String
+ deviceId String
+ parameter String
+ label String
+ sourceType String
+ unit String
+ minValue Decimal? @db.Decimal(15,3)
+ maxValue Decimal? @db.Decimal(15,3)
+ freshnessMinutes Int
+ ruleVersion String
+ device TelemetryDevice @relation(fields:[tenantId,siteId,deviceId],references:[tenantId,siteId,id])
+ calibrations TelemetryCalibration[]
+ events TelemetryEvent[]
+ @@unique([tenantId,siteId,id])
+ @@unique([tenantId,siteId,deviceId,parameter])
+}
+model TelemetryCalibration {
+ id String @id
+ tenantId String
+ siteId String
+ pointId String
+ validFrom DateTime
+ validUntil DateTime
+ evidenceId String
+ point MonitoringPoint @relation(fields:[tenantId,siteId,pointId],references:[tenantId,siteId,id])
+ evidence Evidence @relation(fields:[tenantId,siteId,evidenceId],references:[tenantId,siteId,id])
+ @@unique([tenantId,siteId,id])
+ @@index([tenantId,siteId,pointId,validUntil])
+}
+model TelemetryEvent {
+ id String @id
+ tenantId String
+ siteId String
+ pointId String
+ eventId String
+ observedAt DateTime
+ receivedAt DateTime @default(now())
+ value Decimal @db.Decimal(15,3)
+ unit String
+ quality String
+ calibrationRef String?
+ assessment String
+ ruleVersion String
+ digest String
+ raw Json
+ actorId String
+ simulation Boolean @default(true)
+ point MonitoringPoint @relation(fields:[tenantId,siteId,pointId],references:[tenantId,siteId,id])
+ @@unique([tenantId,siteId,eventId])
+ @@index([tenantId,siteId,pointId,observedAt])
 }

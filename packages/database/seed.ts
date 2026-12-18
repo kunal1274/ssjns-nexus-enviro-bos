@@ -1,6 +1,7 @@
 import {PrismaClient} from '@prisma/client';
 import {hashPassword} from './password.ts';
 import {createHash} from 'node:crypto';
+import {seedTelemetry} from './telemetry-seed.ts';
 import {seedCommercial} from './commercial-seed.ts';
 import {seedOperations} from './ops-seed.ts';
 const db=new PrismaClient();
@@ -13,7 +14,7 @@ const roles={
  auditor:['permit:read','rule:read','evidence:read','audit:read','project:read','ops:read','finance:read','report:read']
 };
 try{
- for(const [id,permissions] of Object.entries(roles))await db.role.upsert({where:{id},update:{permissions:[...permissions,'mcp:use']},create:{id,permissions:[...permissions,'mcp:use']}});
+ for(const [id,permissions] of Object.entries(roles))await db.role.upsert({where:{id},update:{permissions:[...permissions,'mcp:use','telemetry:read',...(id==='maker'?['telemetry:simulate']:[])]},create:{id,permissions:[...permissions,'mcp:use','telemetry:read',...(id==='maker'?['telemetry:simulate']:[])]}});
  for(const tenantId of ['ayush-demo','other-demo']){
   await db.tenant.upsert({where:{id:tenantId},update:{},create:{id:tenantId,name:tenantId==='ayush-demo'?'Ayush Envirotech — synthetic demo':'Isolation test tenant'}});
   const companyName='Synthetic demonstration',companyId='company-'+createHash('md5').update(companyName).digest('hex');
@@ -41,6 +42,7 @@ try{
 
   await seedOperations(db,tenantId,siteId);
   await seedCommercial(db,tenantId,siteId);
+  await seedTelemetry(db,tenantId,siteId);
  }
  // Deployment administrator is separate from every business tenant and disabled by default.
  if(process.env.DEVOPS_ADMIN_ENABLED==='true'){
