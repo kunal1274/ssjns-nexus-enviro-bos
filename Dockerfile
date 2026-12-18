@@ -9,12 +9,12 @@ WORKDIR /app
 RUN chown node:node /app
 USER node
 
-COPY --chown=node:node package.json ./
+COPY --chown=node:node package.json package-lock.json ./
 COPY --chown=node:node apps/api/package.json apps/api/package.json
 COPY --chown=node:node apps/web/package.json apps/web/package.json
 COPY --chown=node:node packages/domain/package.json packages/domain/package.json
 
-RUN npm install --no-audit --no-fund
+RUN npm ci --no-audit --no-fund
 
 COPY --chown=node:node . .
 

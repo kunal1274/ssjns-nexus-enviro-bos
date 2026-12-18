@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - run: node scripts/verify-repository.mjs
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - name: Capture dependency audit (advisory review)
         run: |
           npm audit --json > dependency-audit.json || true

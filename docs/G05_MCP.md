@@ -6,7 +6,7 @@
 2. From repository root run `docker compose up -d --build`. Verify API health and sign in at localhost:5173 as a synthetic maker using the private demo password.
 3. Open **AI & MCP** → **Connect & discover tools**. Choose a tool and scoped record, then **Run selected tool**. Inspect the source references and execution ID. The workspace uses MCP JSON-RPC initialization, listing and calling over Streamable HTTP, not hard-coded response data.
 4. Alternatively open User Journeys → Ask trusted business data for the guided steps and compare results to the existing Project or Waste Operations screens.
-5. Optional developer SDK client, from root: `npm install`, then `node --env-file=.env scripts/mcp-demo.mjs`. Docker API must already be up. The script obtains a short-lived bearer token using a local synthetic account and does not print the token.
+5. Optional developer SDK client, from root: `npm ci`, then `node --env-file=.env scripts/mcp-demo.mjs`. Docker API must already be up. The script obtains a short-lived bearer token using a local synthetic account and does not print the token.
 
 ## Tool contracts
 All arguments are strictly validated. Scope comes from current authenticated membership, never from caller-supplied tenant identity. Site arguments must match the route. Authorized listings vary with role.

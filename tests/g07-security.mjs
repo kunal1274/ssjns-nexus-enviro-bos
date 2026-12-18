@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
+import {request as httpRequest} from 'node:http';
 import {PrismaClient} from '@prisma/client';
 import jwt from 'jsonwebtoken';
 const db=new PrismaClient(),base='http://localhost:3001/api/v1',p='/sites/site-01';
@@ -24,7 +25,14 @@ try{
  await call('/sites',forged,undefined,401); // valid signature alone is insufficient without server-side session.
  await call('/sites',a.slice(0,-4)+'xxxx',undefined,401);
  await call('/sites',a,undefined,403,{Origin:'https://untrusted.invalid'});
- await call('/sites',a,undefined,403,{Host:'untrusted.invalid:3001'});
+ // Node fetch rewrites the Host header; use the actual HTTP wire header here.
+ await new Promise((resolve,reject)=>{
+  const req=httpRequest({hostname:'127.0.0.1',port:3001,path:'/api/v1/sites',method:'GET',headers:{Host:'untrusted.invalid:3001',Authorization:'Bearer '+a}},res=>{
+   let body='';res.setEncoding('utf8');res.on('data',c=>body+=c);res.on('error',reject);res.on('end',()=>{
+    try{assert.equal(res.statusCode,403);assert.equal(res.headers['cache-control'],'no-store');assert.ok(res.headers['x-request-id']);assert.ok(JSON.parse(body).traceId);resolve()}catch(e){reject(e)}
+   })
+  });req.on('error',reject);req.end();
+ });
  const malformed=await fetch(base+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"password":"test-secret-marker", BROKEN'});
  assert.equal(malformed.status,400);const bad=await malformed.json();assert.equal(bad.error,'Invalid JSON request');assert.ok(bad.traceId);assert.ok(!JSON.stringify(bad).includes('test-secret-marker'));
  const tooBig=await fetch(base+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:'x'.repeat(70000)})});

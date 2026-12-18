@@ -17,4 +17,4 @@ Open http://localhost:5173. Login `admin@ayush-demo.invalid` with configured DEM
 Administration offers a tenant/full application backup, upload validation, isolated recovery-only restore under the optional deployment role, and copyable build/Docker/recovery instructions. Native pg_dump/pg_restore scripts are in scripts/. Never use Docker volume deletion on business records. Full backup and credentials must be stored securely outside Git.
 
 ## Verification
-From root on Node 22+: npm install, npm run db:generate, npm test, npm run typecheck, npm run build. CI also applies migrations, repeat seeds, runs scoped REST and browser integration checks. See docs/G03_ADMIN_GATE_REPORT.md and PROJECT_STATE.md for actual acceptance evidence. Deployment/hardening/customer acceptance are not completed.
+From root on Node 22+: npm ci, npm run db:generate, npm test, npm run typecheck, npm run build. CI also applies migrations, repeat seeds, runs scoped REST and browser integration checks. See docs/G03_ADMIN_GATE_REPORT.md and PROJECT_STATE.md for actual acceptance evidence. Deployment/hardening/customer acceptance are not completed.
