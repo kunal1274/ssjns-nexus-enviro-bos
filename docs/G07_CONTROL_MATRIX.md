@@ -1,6 +1,6 @@
 # G07 — L0 demo controls and requirement traceability
 
-This is a functional coverage matrix for the synthetic demonstration. "Demo verified" refers to observed G01–G06 GitHub runs for the named test scenario, not full legal or operational compliance. G07 regression and dependency scan are separately recorded in its gate report. Actual site applicability, authorised permits, methods, thresholds, statutory forms, submission/receipt, retention and UAT require EHS/client validation. No statutory control is certified.
+This is a functional coverage matrix for the synthetic demonstration. "Demo verified" refers to observed G01–G07 GitHub runs for the named test scenario, not full legal or operational compliance. G07 regression and dependency scan verified in run 50378343862; see G07_GATE_REPORT.md. Actual site applicability, authorised permits, methods, thresholds, statutory forms, submission/receipt, retention and UAT require EHS/client validation. No statutory control is certified.
 
 | ID | Functional control | L0 capability/status | Evidence | Production / customer gap |
 |---|---|---|---|---|
@@ -25,11 +25,11 @@ This is a functional coverage matrix for the synthetic demonstration. "Demo veri
 | C19 | CAPA | Demo verified evidence and independent closure | g03-operations.mjs | Site-specific inspection rules and external notice handling |
 | C20 | Calibration | Demo verified expired/missing/invalid synthetic calibration | g06-telemetry.mjs | Actual calibration certificates, test lifecycle |
 | C21 | Mass balance | Demo verified historical variance and exact reconciliation | domain.test.ts, g03-operations.mjs | Actual weighbridge calibration and exceptions UAT |
-| C22 | Scope and audit | Demo verified authenticated site/tenant RBAC, REST/MCP, recovery | g01-compliance.mjs, g03-admin.mjs, g05-mcp.mjs, g06-telemetry.mjs | G07 session+audit regression, DB RLS, separate runtime role, pentest |
+| C22 | Scope and audit | Demo verified authenticated site/tenant RBAC, REST/MCP, recovery | g01-compliance.mjs, g03-admin.mjs, g05-mcp.mjs, g06-telemetry.mjs, g07-security.mjs | DB RLS, separate runtime role, pentest |
 | C23 | AI control | Demo verified read-only actual MCP and source/unknown semantics | g05-mcp.mjs, g06-telemetry.mjs | No LLM; external identity and agent evaluation |
 | C24 | Export vs submission | Partial demo: report marked NOT_SUBMITTED, no submit route; no actual receipt reconciliation | g04-commercial.mjs, e2e/g04.spec.ts | Authorised regulator endpoint and acknowledgement |
 | C25 | Capacity separation | Demo verified proposed capacity not authorised | g02-project.mjs | Actual permit review and operational authorisation |
 | C26 | Compliance status semantics | Demo verified missing evidence / unknown vs verified | domain.test.ts, g04-commercial.mjs, g06-telemetry.mjs | Actual applicable obligations, exception workflow |
  
 ## Commercial/business capabilities outside C01–C26
-Project planning, exact budget vs actual/open commitments, contract/customer masters, barcode/collection/receipt/treatment/residual tracking, draft invoices/demo receipts, compliance calendar/annual working paper, seven guided journeys, 13 MCP tools, simulator, tenant/full backup + isolated restore. Verified baseline G06 workflow 50374427872. Real ERP general ledger, GST invoice, banking, HRMS, statutory posting and actual external connectors are explicitly out of L0 scope.
+Project planning, exact budget vs actual/open commitments, contract/customer masters, barcode/collection/receipt/treatment/residual tracking, draft invoices/demo receipts, compliance calendar/annual working paper, seven guided journeys, 13 MCP tools, simulator, tenant/full backup + isolated restore. Verified G07 workflow 50378343862 (all previous regressions passed). Real ERP general ledger, GST invoice, banking, HRMS, statutory posting and actual external connectors are explicitly out of L0 scope.
