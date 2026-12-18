@@ -1,3 +1,17 @@
 Local Node v24.24.0: six original domain tests passed (0 failures); node --check passed for server.ts, seed.ts, g01-compliance.mjs, g01.spec.ts; OpenAPI JSON parsed. This is syntax and unit evidence only; dependencies, TypeScript frontend compile, PostgreSQL migration, integration and Playwright await new GitHub Actions run. Baseline 0f42a8f CI: run 50336949588 success, separate from extension.
 
 CI run 50339109552 at 93db2b3: install, Prisma validate/generate/migrate, repeat seed, unit tests, full typecheck and production UI build passed. Browser installer failed because ubuntu-latest is Ubuntu 26.04 and Playwright 1.55.1 unsupported. Extended integration and browser scenarios skipped. Runner pinned to ubuntu-24.04; API integration moved ahead of installation to isolate failures.
+
+## CI verification — 18 December 2026
+Code commit: c88fcbc273302c8b06c87b688fb3fcccd0d9b723. GitHub Actions run 50339516814, job 155288012039: success. https://github.com/kunal1274/ssjns-nexus-enviro-bos/actions/runs/50339516814
+Actual observed log excerpts (control run; synthetic data):
+2026-12-18T16:35:11.8650500Z Applying migration `202612180001_compliance_foundation`
+2026-12-18T16:35:11.8764253Z All migrations have been successfully applied.
+2026-12-18T16:35:13.7728577Z # tests 6
+2026-12-18T16:35:13.7729307Z # pass 6
+2026-12-18T16:35:17.4147283Z ✓ built in 597ms
+2026-12-18T16:35:18.9531859Z {"status":"ok","environment":"DEMO"}REST smoke passed
+2026-12-18T16:35:19.4395159Z G01 C01/C17/C22 integration scenarios passed: scoped permits, evidence integrity/correction/hold, rule review, audit/outbox rollback, membership scope
+2026-12-18T16:35:57.7631785Z   ✓  1 tests/e2e/g01.spec.ts:2:1 › maker signs in, creates synthetic evidence and cannot see audit section (683ms)
+2026-12-18T16:35:57.7946023Z   1 passed (3.3s)
+CI tested clean PostgreSQL, repeat seed, unit, typecheck, UI build, extended REST/DB and one browser smoke path. Existing MacBook DB upgrade and broader tests still require verification. No legal or production authorisation.

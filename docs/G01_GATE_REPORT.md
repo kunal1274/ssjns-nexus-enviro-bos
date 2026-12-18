@@ -25,3 +25,19 @@ Install dependencies and generate lockfile; run Prisma validate and migration on
 
 ## 18 December update — local and CI evidence
 Commit 0f42a8f includes OpenSSL correction. GitHub Actions run 50336949588 is successful (job 155279108788), and supplied MacBook logs show repeat migration check, seed, API startup and health status OK. This supersedes the earlier environment blocker for the baseline; it does not verify later changes. G01 extension includes company backfill, synthetic text evidence with digest and review, append-only correction and hold, effective rule selection and permit eligibility API, fixed-role synthetic account creation, role-filtered UI, OpenAPI draft and additional integration and browser tests. See PROJECT_STATE.md. New controls are pending verification; do not mark G01 passed. Keep existing pgdata; use forward migration, backup before applying. No production operations.
+
+## CI verification — 18 December 2026
+Code commit: c88fcbc273302c8b06c87b688fb3fcccd0d9b723. GitHub Actions run 50339516814, job 155288012039: success. https://github.com/kunal1274/ssjns-nexus-enviro-bos/actions/runs/50339516814
+Actual observed log excerpts (control run; synthetic data):
+2026-12-18T16:35:11.8650500Z Applying migration `202612180001_compliance_foundation`
+2026-12-18T16:35:11.8764253Z All migrations have been successfully applied.
+2026-12-18T16:35:13.7728577Z # tests 6
+2026-12-18T16:35:13.7729307Z # pass 6
+2026-12-18T16:35:17.4147283Z ✓ built in 597ms
+2026-12-18T16:35:18.9531859Z {"status":"ok","environment":"DEMO"}REST smoke passed
+2026-12-18T16:35:19.4395159Z G01 C01/C17/C22 integration scenarios passed: scoped permits, evidence integrity/correction/hold, rule review, audit/outbox rollback, membership scope
+2026-12-18T16:35:57.7631785Z   ✓  1 tests/e2e/g01.spec.ts:2:1 › maker signs in, creates synthetic evidence and cannot see audit section (683ms)
+2026-12-18T16:35:57.7946023Z   1 passed (3.3s)
+CI tested clean PostgreSQL, repeat seed, unit, typecheck, UI build, extended REST/DB and one browser smoke path. Existing MacBook DB upgrade and broader tests still require verification. No legal or production authorisation.
+
+Gate disposition: G01 L0 candidate verified on clean CI; HOLD for local upgrade and remaining acceptance review. No production readiness. Do not merge or begin later gate until review. No live credentials, customer records, external submissions or machinery control.
