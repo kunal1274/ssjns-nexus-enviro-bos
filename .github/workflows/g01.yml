@@ -1,4 +1,4 @@
-name: MVP validation (G01–G03)
+name: MVP validation (G01–G03 administration)
 on: [push, pull_request]
 jobs:
   validate:
@@ -13,6 +13,9 @@ jobs:
       DATABASE_URL: postgresql://enviro:test-only-password@localhost:5432/enviro
       DEMO_PASSWORD: test-only-password-123
       JWT_SECRET: ci-only-test-secret-not-for-deployment-123
+      DEVOPS_ADMIN_ENABLED: "true"
+      DEVOPS_ADMIN_EMAIL: devops@ratxen-demo.invalid
+      DEVOPS_ADMIN_PASSWORD: ci-only-devops-synthetic-123
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -46,6 +49,39 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://localhost:3001/health && break; sleep 1; done
           curl -fsS http://localhost:3001/health
           node tests/g03-operations.mjs
+      - run: |
+          set -euo pipefail
+          for mode in tenant full; do
+            export RECOVERY_DATABASE_URL="postgresql://enviro:test-only-password@localhost:5432/enviro_recovery_$mode"
+            docker exec ${{ job.services.postgres.id }} createdb -U enviro "enviro_recovery_$mode"
+            DATABASE_URL="$RECOVERY_DATABASE_URL" npm run db:migrate
+            setsid npm run dev -w @enviro/api > "api-recovery-$mode.log" 2>&1 &
+            API_PID=$!
+            trap 'kill -- -"$API_PID" 2>/dev/null || true' EXIT
+            for i in $(seq 1 30); do curl -fsS http://localhost:3001/health && break; sleep 1; done
+            curl -fsS http://localhost:3001/health
+            TEST_RECOVERY_MODE="${mode^^}" node tests/g03-admin.mjs || { cat "api-recovery-$mode.log"; exit 1; }
+            kill -- -"$API_PID" 2>/dev/null || true
+            sleep 1
+          done
+      - name: Native PostgreSQL recovery scripts (Linux)
+        env:
+          POSTGRES_PASSWORD: ci-only-compose-db
+          DATABASE_URL_DOCKER: postgresql://enviro:ci-only-compose-db@db:5432/enviro
+        run: |
+          set -euo pipefail
+          docker compose up -d --wait db
+          trap 'docker compose down' EXIT
+          docker exec ${{ job.services.postgres.id }} pg_dump -U enviro -d enviro -Fc > /tmp/g03-source.dump
+          docker compose cp /tmp/g03-source.dump db:/tmp/g03-source.dump
+          docker compose exec -T db pg_restore -U enviro -d enviro --exit-on-error --no-owner --no-acl /tmp/g03-source.dump
+          bash scripts/backup-db.sh
+          file=$(find backups -name '*.dump' -type f | head -1)
+          test -s "$file"
+          printf 'enviro_recovery_native\n' | bash scripts/restore-db.sh "$file" enviro_recovery_native
+          if printf 'enviro_recovery_native\n' | bash scripts/restore-db.sh "$file" enviro_recovery_native; then echo "Unexpected overwrite"; exit 1; fi
+          test "$(docker compose exec -T db psql -U enviro -d enviro -Atc 'SELECT count(*) FROM "Tenant"')" = "$(docker compose exec -T db psql -U enviro -d enviro_recovery_native -Atc 'SELECT count(*) FROM "Tenant"')"
+          echo "Native backup and isolated restore verified; existing-target restore refused"
       - run: npx playwright install --with-deps chromium
       - run: |
           # Fresh process and fresh login rate limiter; do not reuse REST-phase listeners.
@@ -67,6 +103,7 @@ jobs:
           path: |
             api.log
             api-g03.log
+            api-recovery-*.log
             web-e2e.log
             api-e2e.log
             browser-web.log

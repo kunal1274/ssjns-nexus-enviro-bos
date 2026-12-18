@@ -1,8 +1,9 @@
 import {registerProjects} from './projects.ts';
 import {registerOperations} from './operations.ts';
+import {registerAdministration} from './admin-backup.ts';
 import express,{type Request,type Response,type NextFunction} from 'express';import helmet from 'helmet';import rateLimit from 'express-rate-limit';import jwt from 'jsonwebtoken';import pino from 'pino';import {z} from 'zod';import {createHash,randomUUID} from 'node:crypto';import {PrismaClient} from '@prisma/client';import {hashPassword,verifyPassword} from '../../../packages/database/password.ts';import {canReview,scopeDecision} from '../../../packages/domain/index.ts';
 const db=new PrismaClient(),log=pino(),app=express();const secret=process.env.JWT_SECRET;if(!secret||secret.length<32||secret.startsWith('REPLACE'))throw Error('JWT_SECRET requires >=32 random bytes');
-app.disable('x-powered-by');app.use(helmet(),express.json({limit:'64kb'}));app.use((req,res,next)=>{res.locals.traceId=randomUUID();res.set('X-Request-ID',res.locals.traceId);res.on('finish',()=>log.info({traceId:res.locals.traceId,method:req.method,status:res.statusCode},'request'));next()});
+app.disable('x-powered-by');app.use(helmet());const smallJson=express.json({limit:'64kb'});app.use((req,res,next)=>{if(req.method==='POST'&&/^\/api\/v1\/sites\/[^/]+\/admin\/restore(\/validate)?\/?$/.test(req.path))return next();smallJson(req,res,next)});app.use((req,res,next)=>{res.locals.traceId=randomUUID();res.set('X-Request-ID',res.locals.traceId);res.on('finish',()=>log.info({traceId:res.locals.traceId,method:req.method,status:res.statusCode},'request'));next()});
 const fail=(status:number,message:string)=>Object.assign(new Error(message),{status});
 const login=z.object({email:z.string().email().max(254),password:z.string().min(1).max(128)});
 app.get('/health',async(_req,res)=>{await db.$queryRaw`SELECT 1`;res.json({status:'ok',environment:'DEMO'})});
@@ -104,5 +105,6 @@ app.post(base+'/memberships',async(req,res)=>{
 app.get(base+'/audit',async(req,res)=>{const a=scope(req,res,'audit:read');res.json(await db.auditEvent.findMany({where:{tenantId:a.tenantId,siteId:a.siteId},orderBy:{createdAt:'desc'},take:100}))});
 registerProjects(app,db,scope);
 registerOperations(app,db,scope);
-app.use((err:any,_req:Request,res:Response,_next:NextFunction)=>{const status=err instanceof z.ZodError?400:err.status??(err.code==='P2002'?409:500);if(status>=500)log.error({traceId:res.locals.traceId,code:err.code??'INTERNAL'},'request failed');res.status(status).json({error:status>=500?'Internal error':err instanceof z.ZodError?'Invalid request':err.message,traceId:res.locals.traceId})});
+registerAdministration(app,db,scope);
+app.use((err:any,_req:Request,res:Response,_next:NextFunction)=>{const status=err instanceof z.ZodError?400:err.status??(['P2002','P2003','P2004'].includes(err.code)?409:500);if(status>=500)log.error({traceId:res.locals.traceId,code:err.code??'INTERNAL'},'request failed');res.status(status).json({error:status>=500?'Internal error':err instanceof z.ZodError?'Invalid request':['P2002','P2003','P2004'].includes(err.code)?'Database constraint conflict':err.message,traceId:res.locals.traceId})});
 if(process.env.NODE_ENV==='production')throw Error('G01 demo only; production launch blocked');app.listen(Number(process.env.PORT??3001),'0.0.0.0');

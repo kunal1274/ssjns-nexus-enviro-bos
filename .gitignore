@@ -10,3 +10,10 @@ coverage/
 playwright-report/
 test-results/
 *.log
+
+# Sensitive backups (keep browser downloads outside this Git checkout)
+backups/
+*.dump
+*.pgdump
+*.snapshot.json
+nexus-enviro-*-snapshot.json

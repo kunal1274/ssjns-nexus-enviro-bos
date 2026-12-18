@@ -17,6 +17,10 @@ services:
       DATABASE_URL: ${DATABASE_URL_DOCKER:?Set DATABASE_URL_DOCKER}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
       DEMO_PASSWORD: ${DEMO_PASSWORD:?Set DEMO_PASSWORD}
+      DEVOPS_ADMIN_ENABLED: ${DEVOPS_ADMIN_ENABLED:-false}
+      DEVOPS_ADMIN_EMAIL: ${DEVOPS_ADMIN_EMAIL:-}
+      DEVOPS_ADMIN_PASSWORD: ${DEVOPS_ADMIN_PASSWORD:-}
+      RECOVERY_DATABASE_URL: ${RECOVERY_DATABASE_URL:-}
     depends_on:
       db: {condition: service_healthy}
     command: ['sh','-c','npm run db:migrate && npm run db:seed && npm run dev -w @enviro/api']

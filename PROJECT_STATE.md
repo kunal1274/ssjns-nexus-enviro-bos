@@ -73,3 +73,6 @@ Observed log excerpts:
 ```
 
 Clean PostgreSQL migration, repeat seed, ten domain tests, TypeScript/Vite build, G01–G03 REST/DB integration and three browser scenarios passed. G03 guided browser scenario verified actual project navigation/highlights, persisted receipt, exception step and reviewer sign-in resume. Local database upgrade and manual/customer acceptance remain pending. No merge, deployment, actual operation or legal authorisation. G04 is next after review.
+
+## G03 on-premise administration enhancement
+User authorized manual tenant/full backup, file upload and recovery, local installation/Docker command guides and functional barcode tools. Branch feature/g03-admin-onprem extends verified G03; no merge. Implemented separate deployment role, JSON scope checks and recovery into an empty isolated database, native PostgreSQL Bash/PowerShell scripts, Code 128 PNG and local barcode image/camera scanning. Local domain tests 10/10; Bash syntax checked. CI verification pending. See docs/ON_PREMISE_ADMIN.md and docs/G03_ADMIN_GATE_REPORT.md. G04 remains next after review.

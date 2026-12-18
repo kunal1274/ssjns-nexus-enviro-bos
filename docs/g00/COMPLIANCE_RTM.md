@@ -206,3 +206,6 @@ Run 50344456724 green at 66bd1d9acba2d5ccfd2e584408b94878d4d05c56. C02/C03/C04/C
 
 ## G03 observed demo test evidence
 Run 50349866792 green at b586623fff166915f23d8d9a4dabed8838d15baf; G03 integration tested C05/C06/C07/C08/C09/C13/C14/C15/C18/C19/C21 synthetic control scenarios, exact mass balance, role/scope and event mutation denial. Ten unit tests and all three browser scenarios passed. See docs/G03_GATE_REPORT.md. Legal applicability, actual regulatory submissions, full production safety and customer acceptance remain unproven.
+
+## G03 admin enhancement (C22, C06)
+C22: scoped export, platform-only restore, empty target, archive shape/hash and migration manifest, audit events; apps/api/src/admin-backup.ts, scripts/backup-db.{sh,ps1}, scripts/restore-db.{sh,ps1}, tests/g03-admin.mjs. C06: browser-generated synthetic Code 128 labels and image decoding, server-side unique scoped barcode remains authoritative; apps/web/src/barcode.tsx, tests/e2e/admin.spec.ts. CI and manual hardware/production validation pending; no regulatory certification.

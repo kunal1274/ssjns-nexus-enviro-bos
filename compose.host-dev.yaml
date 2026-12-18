@@ -1,0 +1,5 @@
+# Optional local non-Docker API development only. Do not use on externally reachable hosts.
+services:
+  db:
+    ports:
+      - '127.0.0.1:5432:5432'

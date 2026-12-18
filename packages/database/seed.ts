@@ -8,7 +8,7 @@ if(!password||password.length<14||password.startsWith('REPLACE'))throw new Error
 const roles={
  maker:['permit:read','permit:write','rule:read','rule:write','evidence:read','evidence:write','project:read','project:write','ops:read','ops:write','safety:read','safety:write'],
  reviewer:['permit:read','permit:review','rule:read','rule:review','evidence:read','evidence:review','evidence:hold','audit:read','project:read','project:approve','ops:read','ops:review','safety:read','safety:review'],
- admin:['permit:read','rule:read','evidence:read','audit:read','membership:manage','project:read','ops:read'],
+ admin:['permit:read','rule:read','evidence:read','audit:read','membership:manage','project:read','ops:read','admin:guide','backup:tenant'],
  auditor:['permit:read','rule:read','evidence:read','audit:read','project:read','ops:read']
 };
 try{
@@ -39,5 +39,18 @@ try{
   });
 
   await seedOperations(db,tenantId,siteId);
+ }
+ // Deployment administrator is separate from every business tenant and disabled by default.
+ if(process.env.DEVOPS_ADMIN_ENABLED==='true'){
+  const email=(process.env.DEVOPS_ADMIN_EMAIL??'').toLowerCase(),devopsPassword=process.env.DEVOPS_ADMIN_PASSWORD;
+  if(!/^[^\s@]+@[^\s@]+\.invalid$/.test(email)||!devopsPassword||devopsPassword.length<18||devopsPassword===password||devopsPassword.startsWith('REPLACE'))throw Error('Set a separate synthetic DEVOPS_ADMIN_EMAIL (.invalid) and unique 18+ character DEVOPS_ADMIN_PASSWORD');
+  const tenantId='platform-demo',userId='devops',siteId='platform-site',companyId='platform-company';
+  await db.role.upsert({where:{id:'devops'},create:{id:'devops',permissions:['admin:guide','backup:full']},update:{permissions:['admin:guide','backup:full']}});
+  await db.tenant.upsert({where:{id:tenantId},create:{id:tenantId,name:'Deployment administration (demo)'},update:{}});
+  await db.company.upsert({where:{tenantId_id:{tenantId,id:companyId}},create:{id:companyId,tenantId,name:'Ratxen deployment demo'},update:{}});
+  await db.site.upsert({where:{tenantId_id:{tenantId,id:siteId}},create:{id:siteId,tenantId,companyId,companyName:'Ratxen deployment demo',name:'Platform administration'},update:{}});
+  const byEmail=await db.user.findUnique({where:{email}});if(byEmail&&(byEmail.tenantId!==tenantId||byEmail.id!==userId))throw Error('DevOps email already belongs to another user');
+  await db.user.upsert({where:{tenantId_id:{tenantId,id:userId}},create:{id:userId,tenantId,email,passwordHash:hashPassword(devopsPassword)},update:{email,passwordHash:hashPassword(devopsPassword),active:true}});
+  await db.membership.upsert({where:{tenantId_userId_siteId_roleId:{tenantId,userId,siteId,roleId:'devops'}},create:{tenantId,userId,siteId,roleId:'devops'},update:{}});
  }
 }finally{await db.$disconnect()}
