@@ -23,3 +23,25 @@ CI tested clean PostgreSQL, repeat seed, unit, typecheck, UI build, extended RES
 
 ## G02 candidate advancement — 18 December 2026
 User authorised proceeding with MVP. G01 clean CI verification is accepted as the development dependency for G02 L0 only; local upgraded G01 database and formal acceptance remain pending. G02 development on feature/g02-project-controls, derived from G01 candidate; main remains G00. No merge, no deployment. Project WBS, schedule, cost/commitment ledger, baseline reviewer workflow, readiness/condition tracker and capacity change review now implemented as G02 candidate. See docs/G02_GATE_REPORT.md and docs/G02_API.md. CI and customer/local validation pending; not production compliant. G03 remains next gate after G02 review.
+
+## G02 CI verification — 18 December 2026
+Code commit 66bd1d9acba2d5ccfd2e584408b94878d4d05c56. GitHub Actions run 50344456724, job 155305287205: success. https://github.com/kunal1274/ssjns-nexus-enviro-bos/actions/runs/50344456724
+First run 50343895873 passed migrations, seed, typecheck, build and REST integrations but failed both Playwright scenarios at sign-in. CI server process isolation was corrected; the application login rate limit was not relaxed. Retry passed all steps. Observed log excerpts:
+
+```text
+2026-12-18T17:01:35.5525925Z Applying migration `202612170001_foundation`
+2026-12-18T17:01:35.5720443Z Applying migration `202612180001_compliance_foundation`
+2026-12-18T17:01:35.5811353Z Applying migration `202612180002_project_controls`
+2026-12-18T17:01:35.6036385Z All migrations have been successfully applied.
+2026-12-18T17:01:37.5029138Z # tests 8
+2026-12-18T17:01:37.5029692Z # pass 8
+2026-12-18T17:01:41.5548624Z ✓ built in 611ms
+2026-12-18T17:01:43.1600685Z {"status":"ok","environment":"DEMO"}REST smoke passed
+2026-12-18T17:01:43.6351004Z G01 C01/C17/C22 integration scenarios passed: scoped permits, evidence integrity/correction/hold, rule review, audit/outbox rollback, membership scope
+2026-12-18T17:01:44.1090185Z G02 integration passed: versions, exact ledger, idempotency, role/site/tenant scope, ToR vs EC, expiry and capacity review
+2026-12-18T17:02:34.8668615Z   ✓  1 tests/e2e/g01.spec.ts:2:1 › maker signs in, creates synthetic evidence and cannot see audit section (620ms)
+2026-12-18T17:02:35.6512166Z   ✓  2 tests/e2e/g02.spec.ts:2:1 › project maker views real financials and records a project milestone (770ms)
+2026-12-18T17:02:35.6768579Z   2 passed (4.1s)
+```
+
+G02 L0 development checks passed on clean CI; existing MacBook upgrade, broader scenario testing and customer demo acceptance remain pending. No production or legal readiness. No merge/deployment. OpenAPI draft: docs/openapi.g02.json. G03 is next after review.

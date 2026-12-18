@@ -196,3 +196,6 @@ Code c88fcbc, CI success. C01: selected demo scope/evidence review and existing 
 - C03: readiness register validity, expiry/due flags, site scope; tests/g02-project.mjs expired CTO scenario. 30-day alert is illustrative and configurable in future.
 - C04/C25: immutable CapacityChange with linked BMW modification review request; actual authorised capacity remains null and productionAuthorised false; existing permitted scope unchanged. tests/g02-project.mjs verifies new request, scope isolation, unknown actual capacity.
 - Project ledger: tests/domain.test.ts exact paise arithmetic; tests/g02-project.mjs budget versioning, separate approval, cost/PO linkage, audit/outbox, idempotency, cross-tenant and wrong-site access; tests/e2e/g02.spec.ts browser project schedule and readiness.
+
+## G02 observed demo test evidence
+Run 50344456724 green at 66bd1d9acba2d5ccfd2e584408b94878d4d05c56. C02/C03/C04/C25 demo scenarios passed in tests/g02-project.mjs; G01 regression, eight unit tests, full typecheck/build and both Playwright scenarios passed. Legal applicability and actual site authorisations remain unknown. See docs/G02_GATE_REPORT.md.

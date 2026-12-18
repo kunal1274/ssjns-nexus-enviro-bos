@@ -15,3 +15,5 @@ Base /api/v1/sites/:siteId/projects. Bearer authentication; site/tenant from aut
 - POST /:projectId/conditions/:conditionId/review — {evidenceId,permitId?}
 - POST /:projectId/capacity-changes — {equipment,proposedCapacity,reason}
 Amounts are positive decimal strings, at most 12 integer digits and two decimals. POST 201; replay 200; validation 400; auth 401/403; scoped missing 404; conflict 409 (error + traceId). Actual authorisation is always null/false. Later MCP read-only tools should reuse these authenticated read services; no direct SQL from AI.
+
+Machine-readable draft: docs/openapi.g02.json; response conformance and production security pending.
