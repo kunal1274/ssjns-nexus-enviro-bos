@@ -19,3 +19,15 @@
 .barcode-tools canvas,.barcode-tools video{display:block;max-width:100%;height:auto;margin:12px 0}
 
 .barcode-tool-head,.barcode-action-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.barcode-tool-head h3{margin:0}.barcode-video.hidden-video{display:none}.barcode-message{color:#174c3c;font-weight:600}.barcode-help{font-size:.85rem;color:#526861}
+
+.commercial-module .subnav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.commercial-module .subnav button{background:#e7efeb;color:#193b31;border:1px solid #b9d1c5}
+.commercial-module .subnav button.selected{background:#174c3c;color:white}
+.commercial-module .calendar-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-bottom:18px}
+.calendar-count{text-align:left;background:#f5faf7;color:#183d33;border:1px solid #b9d1c5;padding:16px;border-radius:10px;transition:transform .15s}
+.calendar-count:hover{transform:translateY(-2px)}
+.calendar-count.active{background:#174c3c;color:white}
+.calendar-count small,.calendar-count b{display:block}.calendar-count b{font-size:1.5rem;margin-top:8px}
+.commercial-module td{max-width:360px;overflow-wrap:anywhere}.commercial-module details{margin-top:16px}
+.commercial-module input[type=checkbox]{width:auto}
+@media(prefers-reduced-motion:reduce){.calendar-count{transition:none}.calendar-count:hover{transform:none}}

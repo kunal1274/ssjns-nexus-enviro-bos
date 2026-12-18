@@ -36,6 +36,9 @@ model Site {
   opsRecipients OpsRecipient[]
   opsCases OpsSafetyCase[]
   opsWorkerChecks OpsWorkerCheck[]
+  draftInvoices DraftInvoice[]
+  reportRuns ReportRun[]
+  commercialMutations CommercialMutation[]
   permits Permit[]
   rules RuleVersion[]
   evidence Evidence[]
@@ -121,6 +124,7 @@ model Evidence {
   wasteEvidence OpsWasteEvent[] @relation("WasteEvidence")
   recipientEvidence OpsRecipient[] @relation("RecipientEvidence")
   safetyEvidence OpsSafetyAction[] @relation("SafetyEvidence")
+  reportCoverage ReportRun[] @relation("ReportCoverage")
   site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
   @@unique([tenantId,siteId,id])
 }
@@ -343,6 +347,7 @@ model OpsContract {
  categories String[]
  customer OpsCustomer @relation(fields:[tenantId,siteId,customerId],references:[tenantId,siteId,id])
  collections OpsCollection[]
+ invoices DraftInvoice[]
  @@unique([tenantId,siteId,id])
  @@unique([tenantId,siteId,reference])
 }
@@ -377,6 +382,7 @@ model OpsCollection {
  trip OpsTrip @relation(fields:[tenantId,siteId,tripId],references:[tenantId,siteId,id])
  packages OpsWaste[]
  cases OpsSafetyCase[]
+ billableEvents BillableEvent[]
  @@unique([tenantId,siteId,id])
  @@unique([tenantId,siteId,reference])
 }
@@ -396,6 +402,7 @@ model OpsWaste {
  collection OpsCollection @relation(fields:[tenantId,siteId,collectionId],references:[tenantId,siteId,id])
  events OpsWasteEvent[]
  cases OpsSafetyCase[]
+ billableEvents BillableEvent[]
  @@unique([tenantId,siteId,id])
  @@unique([tenantId,siteId,barcode])
 }
@@ -488,5 +495,109 @@ model OpsMutation {
  digest String
  response Json
  createdAt DateTime @default(now())
+ @@id([tenantId,siteId,actorId,key])
+}
+
+
+// G04 additive commercial and reporting context. Immutable charge lines and review/payment records.
+model DraftInvoice {
+ id String @id
+ tenantId String
+ siteId String
+ contractId String
+ reference String
+ periodStart DateTime
+ periodEnd DateTime
+ currency String
+ total Decimal @db.Decimal(18,2)
+ calculationVersion String
+ createdBy String
+ createdAt DateTime @default(now())
+ site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
+ contract OpsContract @relation(fields:[tenantId,siteId,contractId],references:[tenantId,siteId,id])
+ lines BillableEvent[]
+ review InvoiceReview?
+ payments DemoPayment[]
+ @@unique([tenantId,siteId,id])
+ @@unique([tenantId,siteId,reference])
+ @@index([tenantId,siteId,contractId,periodStart])
+}
+model BillableEvent {
+ id String @id
+ tenantId String
+ siteId String
+ invoiceId String
+ sourceKey String
+ sourceIds Json
+ collectionId String?
+ wasteId String?
+ method String
+ quantity Decimal @db.Decimal(12,3)
+ rate Decimal @db.Decimal(14,2)
+ amount Decimal @db.Decimal(18,2)
+ invoice DraftInvoice @relation(fields:[tenantId,siteId,invoiceId],references:[tenantId,siteId,id])
+ collection OpsCollection? @relation(fields:[tenantId,siteId,collectionId],references:[tenantId,siteId,id],onDelete:Restrict)
+ waste OpsWaste? @relation(fields:[tenantId,siteId,wasteId],references:[tenantId,siteId,id],onDelete:Restrict)
+ @@unique([tenantId,siteId,sourceKey])
+ @@index([tenantId,siteId,invoiceId])
+}
+model InvoiceReview {
+ invoiceId String @id
+ tenantId String
+ siteId String
+ reviewerId String
+ note String
+ reviewedAt DateTime @default(now())
+ invoice DraftInvoice @relation(fields:[tenantId,siteId,invoiceId],references:[tenantId,siteId,id])
+ @@unique([tenantId,siteId,invoiceId])
+}
+model DemoPayment {
+ id String @id
+ tenantId String
+ siteId String
+ invoiceId String
+ reference String
+ amount Decimal @db.Decimal(18,2)
+ createdBy String
+ createdAt DateTime @default(now())
+ invoice DraftInvoice @relation(fields:[tenantId,siteId,invoiceId],references:[tenantId,siteId,id])
+ @@unique([tenantId,siteId,reference])
+ @@index([tenantId,siteId,invoiceId])
+}
+model ReportRun {
+ id String @id
+ tenantId String
+ siteId String
+ year Int
+ coverageEvidenceId String?
+ snapshot Json
+ sourceDigest String
+ createdBy String
+ createdAt DateTime @default(now())
+ site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
+ coverageEvidence Evidence? @relation("ReportCoverage",fields:[tenantId,siteId,coverageEvidenceId],references:[tenantId,siteId,id],onDelete:Restrict)
+ review ReportReview?
+ @@unique([tenantId,siteId,id])
+ @@index([tenantId,siteId,year])
+}
+model ReportReview {
+ reportId String @id
+ tenantId String
+ siteId String
+ reviewerId String
+ note String
+ reviewedAt DateTime @default(now())
+ report ReportRun @relation(fields:[tenantId,siteId,reportId],references:[tenantId,siteId,id])
+ @@unique([tenantId,siteId,reportId])
+}
+model CommercialMutation {
+ tenantId String
+ siteId String
+ actorId String
+ key String
+ digest String
+ response Json
+ createdAt DateTime @default(now())
+ site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
  @@id([tenantId,siteId,actorId,key])
 }

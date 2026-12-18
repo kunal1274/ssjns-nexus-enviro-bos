@@ -1,7 +1,7 @@
-# Nexus Enviro BOS — G03 on-premise administration candidate
+# Nexus Enviro BOS — G04 commercial and reporting candidate
 Ratxen | Ayush Envirotech synthetic sales demonstration | **Not production ready**.
 
-The G00 plan, G01 foundation, G02 project controls and G03 operations/journeys are documented in `docs/` and `PROJECT_STATE.md`. The G03 admin enhancement extends those modules without merging main. All permits, customer and operational records are synthetic; no legal authorisation or production activation.
+The G00 plan, G01 foundation, G02 project controls and G03 operations/journeys are documented in `docs/` and `PROJECT_STATE.md`. G04 extends G03 administration with draft billing, simulated receivables and compliance working papers without merging main. See docs/G04_GATE_REPORT.md and docs/G04_ARCHITECTURE_CONTINUITY.md. All permits, customer and operational records are synthetic; no legal authorisation or production activation.
 
 ## Run locally
 See [On-premise administration and installation](docs/ON_PREMISE_ADMIN.md) for Windows, macOS and Ubuntu.

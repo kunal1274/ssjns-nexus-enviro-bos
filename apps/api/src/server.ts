@@ -1,5 +1,6 @@
 import {registerProjects} from './projects.ts';
 import {registerOperations} from './operations.ts';
+import {registerCommercial} from './commercial.ts';
 import {registerAdministration} from './admin-backup.ts';
 import express,{type Request,type Response,type NextFunction} from 'express';import helmet from 'helmet';import rateLimit from 'express-rate-limit';import jwt from 'jsonwebtoken';import pino from 'pino';import {z} from 'zod';import {createHash,randomUUID} from 'node:crypto';import {PrismaClient} from '@prisma/client';import {hashPassword,verifyPassword} from '../../../packages/database/password.ts';import {canReview,scopeDecision} from '../../../packages/domain/index.ts';
 const db=new PrismaClient(),log=pino(),app=express();const secret=process.env.JWT_SECRET;if(!secret||secret.length<32||secret.startsWith('REPLACE'))throw Error('JWT_SECRET requires >=32 random bytes');
@@ -106,5 +107,6 @@ app.get(base+'/audit',async(req,res)=>{const a=scope(req,res,'audit:read');res.j
 registerProjects(app,db,scope);
 registerOperations(app,db,scope);
 registerAdministration(app,db,scope);
+registerCommercial(app,db,scope);
 app.use((err:any,_req:Request,res:Response,_next:NextFunction)=>{const status=err instanceof z.ZodError?400:err.status??(['P2002','P2003','P2004'].includes(err.code)?409:500);if(status>=500)log.error({traceId:res.locals.traceId,code:err.code??'INTERNAL'},'request failed');res.status(status).json({error:status>=500?'Internal error':err instanceof z.ZodError?'Invalid request':['P2002','P2003','P2004'].includes(err.code)?'Database constraint conflict':err.message,traceId:res.locals.traceId})});
 if(process.env.NODE_ENV==='production')throw Error('G01 demo only; production launch blocked');app.listen(Number(process.env.PORT??3001),'0.0.0.0');

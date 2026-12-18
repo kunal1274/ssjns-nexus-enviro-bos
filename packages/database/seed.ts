@@ -1,15 +1,16 @@
 import {PrismaClient} from '@prisma/client';
 import {hashPassword} from './password.ts';
 import {createHash} from 'node:crypto';
+import {seedCommercial} from './commercial-seed.ts';
 import {seedOperations} from './ops-seed.ts';
 const db=new PrismaClient();
 const password=process.env.DEMO_PASSWORD;
 if(!password||password.length<14||password.startsWith('REPLACE'))throw new Error('Set DEMO_PASSWORD (14+ characters)');
 const roles={
- maker:['permit:read','permit:write','rule:read','rule:write','evidence:read','evidence:write','project:read','project:write','ops:read','ops:write','safety:read','safety:write'],
- reviewer:['permit:read','permit:review','rule:read','rule:review','evidence:read','evidence:review','evidence:hold','audit:read','project:read','project:approve','ops:read','ops:review','safety:read','safety:review'],
- admin:['permit:read','rule:read','evidence:read','audit:read','membership:manage','project:read','ops:read','admin:guide','backup:tenant'],
- auditor:['permit:read','rule:read','evidence:read','audit:read','project:read','ops:read']
+ maker:['permit:read','permit:write','rule:read','rule:write','evidence:read','evidence:write','project:read','project:write','ops:read','ops:write','safety:read','safety:write','finance:read','finance:write','report:read','report:write'],
+ reviewer:['permit:read','permit:review','rule:read','rule:review','evidence:read','evidence:review','evidence:hold','audit:read','project:read','project:approve','ops:read','ops:review','safety:read','safety:review','finance:read','finance:review','report:read','report:review'],
+ admin:['permit:read','rule:read','evidence:read','audit:read','membership:manage','project:read','ops:read','admin:guide','backup:tenant','finance:read','report:read'],
+ auditor:['permit:read','rule:read','evidence:read','audit:read','project:read','ops:read','finance:read','report:read']
 };
 try{
  for(const [id,permissions] of Object.entries(roles))await db.role.upsert({where:{id},update:{permissions},create:{id,permissions}});
@@ -39,6 +40,7 @@ try{
   });
 
   await seedOperations(db,tenantId,siteId);
+  await seedCommercial(db,tenantId,siteId);
  }
  // Deployment administrator is separate from every business tenant and disabled by default.
  if(process.env.DEVOPS_ADMIN_ENABLED==='true'){

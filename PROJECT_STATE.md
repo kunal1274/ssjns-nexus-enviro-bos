@@ -99,3 +99,7 @@ Observed log excerpts:
 ```
 
 Prisma validation, clean migration/repeat seed, ten domain tests, TypeScript and Vite bundle, G01–G03 REST, tenant/full recovery, Linux Compose native backup/restore and all five browser scenarios passed. The prior browser failure was a test locator mismatch corrected in this revision. Docker image build on the user's MacBook, Windows PowerShell/native hardware, camera/USB/label printing, real customer deployment and production acceptance remain unverified. The browser test verifies OS-specific commands are displayed; clipboard permissions need manual acceptance. No production certification or merge. Next G04 after local review.
+
+
+## G04 commercial/reporting candidate — 19 December 2026
+User accepted G03 limitations, confirmed planned full-product architecture extension. Branch feature/g04-commercial-reporting from b647d85. Additive billing, draft, independent review, demo receipts, calendar and annual working paper, new synthetic historical fixtures and two additional guided journeys. Exact scoped audit/outbox, immutable source lines, recovery manifest extended. See docs/G04_ARCHITECTURE_CONTINUITY.md and docs/G04_GATE_REPORT.md. Local 13/13 domain tests; full CI pending. Official Form IV not certified or submitted; no statutory posting or actual payment. G05 MCP read-only adapter next after review.

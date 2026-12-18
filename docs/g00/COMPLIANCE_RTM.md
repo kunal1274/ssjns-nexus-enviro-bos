@@ -211,3 +211,8 @@ Run 50349866792 green at b586623fff166915f23d8d9a4dabed8838d15baf; G03 integrati
 C22: scoped export, platform-only restore, empty target, archive shape/hash and migration manifest, audit events; apps/api/src/admin-backup.ts, scripts/backup-db.{sh,ps1}, scripts/restore-db.{sh,ps1}, tests/g03-admin.mjs. C06: browser-generated synthetic Code 128 labels and image decoding, server-side unique scoped barcode remains authoritative; apps/web/src/barcode.tsx, tests/e2e/admin.spec.ts. CI and manual hardware/production validation pending; no regulatory certification.
 
 G03 admin verification: run 50358271233 green on f88d32c1481ebf0f30b0a92193e9220a29837461; C22 tenant/full restore isolation, credential redaction, checksum/RBAC/replay protection and native script refusal passed; C06 barcode PNG generated and decoded in browser. Five browser scenarios pass. Manual deployment/physical scanning and regulatory acceptance pending.
+
+
+## G04 candidate (C16/C26/C22)
+C16: persisted UTC yearly operational working paper, source IDs, opening/closing weight reconciliation and missing-data review guard, independent synthetic dataset review, not submitted. Actual Form IV fields/monitoring/site applicability remain unvalidated (partial C16).
+C26: evidence-aware calendar, separate UNKNOWN/DUE/OVERDUE/EXCEPTION/VERIFIED; no unsupported N/A declaration (reason required, UI disabled pending actual applicability). C22 scoped invoice/report read/write, idempotency, audited immutable records and G04 recovery manifest. Files: packages/domain/commercial.ts, apps/api/src/commercial.ts, migration 202612190001_commercial_reporting, apps/web/src/commercial.tsx, tests/g04-commercial.mjs and tests/e2e/g04.spec.ts. Local 13/13 domain tests; full CI pending.

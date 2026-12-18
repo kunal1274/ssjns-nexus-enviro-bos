@@ -37,3 +37,24 @@ test('G03 age states and illustrative category matrix',()=>{
  assert.equal(storageState(new Date(at.getTime()-3600000),at,'OTHER'),'UNKNOWN_APPLICABILITY');
  assert.equal(demoTaxonomy.DEMO_RED,'SIM_B');
 });
+
+import {charge,monthlyPeriod,annualPeriod,unpaid,complianceState} from '../packages/domain/commercial.ts';
+test('G04 exact contract pricing and per-line rounding',()=>{
+ assert.equal(charge('PER_KG','25.00','11.500'),'287.50');assert.equal(charge('PER_KG','0.01','0.500'),'0.01');
+ assert.equal(charge('PER_COLLECTION','180','1.000'),'180.00');assert.equal(charge('FIXED_MONTHLY','1200','1'),'1200.00');
+ assert.throws(()=>charge('PER_COLLECTION','180','2'));assert.throws(()=>charge('PER_KG','0','1'));
+});
+test('G04 month/year UTC bounds and demo receivable reconciliation',()=>{
+ assert.equal(monthlyPeriod('2026-12').end.toISOString(),'2027-01-01T00:00:00.000Z');
+ assert.equal(annualPeriod(2025).end.toISOString(),'2026-01-01T00:00:00.000Z');
+ assert.deepEqual(unpaid('287.50',['100','87.50']),{paid:'187.50',outstanding:'100.00'});
+ assert.throws(()=>unpaid('100',['100.01']));assert.throws(()=>monthlyPeriod('2026-13'));
+});
+test('C26 unavailable evidence is never verified and missing applicability remains unknown',()=>{
+ const now=new Date('2026-12-18Z'),due=new Date('2027-01-01Z');
+ assert.equal(complianceState({now,due,complete:false,applicabilityKnown:true}),'UNKNOWN');
+ assert.equal(complianceState({now,due,complete:true,applicabilityKnown:false}),'UNKNOWN');
+ assert.equal(complianceState({now,due,complete:true,applicabilityKnown:true}),'DUE');
+ assert.equal(complianceState({now,due:new Date('2026-01-01Z'),complete:true,applicabilityKnown:true}),'OVERDUE');
+ assert.equal(complianceState({now,due:null,complete:false,applicabilityKnown:false,notApplicableReason:'Reviewed justification'}),'NOT_APPLICABLE');
+});

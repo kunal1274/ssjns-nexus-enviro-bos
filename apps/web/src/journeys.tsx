@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-export type JourneyStep={title:string;location:'Projects'|'Operations';subtab:string;target:string;instruction:string;expected:string;role?:'maker'|'reviewer';barcode?:string;caseRef?:string};
+export type JourneyStep={title:string;location:'Projects'|'Operations'|'Commercial'|'Reports';subtab:string;target:string;instruction:string;expected:string;role?:'maker'|'reviewer';barcode?:string;caseRef?:string};
 type Journey={id:string;title:string;subtitle:string;sample:string;icon:string;steps:JourneyStep[]};
 export type TourPosition={journeyId:string;index:number};
 export const journeys:Journey[]=[
@@ -25,7 +25,20 @@ export const journeys:Journey[]=[
   {title:'Record notification and CAPA',location:'Operations',subtab:'Safety & CAPA',target:'ops-case-action',caseRef:'DEMO-INC-001',role:'maker',instruction:'Sign in as maker. Record a NOTIFICATION action using a fictional reference and accepted fixture. Repeat with CAPA and a synthetic corrective-action note.',expected:'Both entries appear in the immutable case history. Closure remains a reviewer action.'},
   {title:'Independent closure',location:'Operations',subtab:'Safety & CAPA',target:'ops-case-close',caseRef:'DEMO-INC-001',role:'reviewer',instruction:'Switch to reviewer, enter a synthetic closure note, choose accepted evidence and click Close demo case. If already closed, inspect history.',expected:'Demo closure succeeds only after CAPA and applicable notification evidence; no legal compliance certification.'},
   {title:'Review the daily register',location:'Operations',subtab:'Daily register',target:'ops-register',instruction:'Choose the UTC collection date, load the register and export a demo CSV if desired.',expected:'Opening and closing quantities and receipt variance are visible; export is not a regulatory filing.'}
+ ]},
+ {id:'commercial',title:'Contract to draft invoice and demo receipt',subtitle:'Trace eligible services, exclude duplicate billing, independently review and reconcile a synthetic payment.',sample:'DEMO-G04-KG · previous calendar year June · 8 kg × ₹25 = ₹200',icon:'04',steps:[
+  {title:'Preview contract charges',location:'Commercial',subtab:'Draft billing',target:'finance-preview',role:'maker',instruction:'Choose DEMO-G04-KG and June of the previous calendar year. Preview billable sources. The historical fixture is 8 kg received at ₹25 per kg.',expected:'One eligible source for ₹200; if previously billed it appears under already allocated.'},
+  {title:'Generate the draft invoice',location:'Commercial',subtab:'Draft billing',target:'finance-create',role:'maker',instruction:'Select the eligible source and generate a draft. If the source was already used, open its invoice from the preview instead.',expected:'A synthetic draft with exact source key and amount; no tax invoice or ledger posting.'},
+  {title:'Independent draft review',location:'Commercial',subtab:'Invoice register',target:'finance-register',role:'reviewer',instruction:'Sign in as reviewer. Select the draft with DEMO-G04-KG contract, enter a synthetic review note and click Review draft invoice.',expected:'Reviewed demo outstanding becomes ₹200 if no demo receipt was recorded.'},
+  {title:'Record a demo receipt',location:'Commercial',subtab:'Invoice register',target:'finance-register',role:'maker',instruction:'Switch to maker and choose the same reviewed invoice. Enter a unique synthetic reference and ₹100 if outstanding allows; record the demo payment.',expected:'Demo outstanding falls by ₹100. No bank transaction.'},
+  {title:'Verify finance summary',location:'Commercial',subtab:'Receivables',target:'finance-summary',instruction:'Compare draft totals, reviewed charges, demo receipts and outstanding. Previous runs may contribute additional records.',expected:'The totals reconcile to the persisted invoice and receipt history.'}
+ ]},
+ {id:'reporting',title:'Compliance calendar and annual reporting',subtitle:'See unknown/missing obligations, reconcile a historical year and save a versioned operational dataset.',sample:'Previous calendar year June · three historical demo packages',icon:'05',steps:[
+  {title:'Inspect compliance states',location:'Reports',subtab:'Compliance calendar',target:'report-calendar',instruction:'Filter Unknown and Exception. Inspect missing scope and overdue tasks. These are not government approvals.',expected:'Missing evidence never appears as verified.'},
+  {title:'Reconcile annual working paper',location:'Reports',subtab:'Annual working paper',target:'report-preview',role:'maker',instruction:'Leave the previous calendar year selected. First reconcile without evidence to see a blocker. Then select the accepted G04 coverage fixture (ID ends g04-coverage), reconcile again and save draft working paper.',expected:'Historical operational totals reconcile; missing dataset coverage prevents review.'},
+  {title:'Independently review dataset',location:'Reports',subtab:'Report register',target:'report-register',role:'reviewer',instruction:'Sign in as reviewer, choose the saved version, inspect source counts and blockers and record a review note only when eligible.',expected:'Synthetic dataset may be reviewed; not a certified form or submitted report.'}
  ]}
+
 ];
 const storageKey='nexus-enviro-demo-tour-v1';
 export function restoreTour():TourPosition|null{try{const t=JSON.parse(sessionStorage.getItem(storageKey)??'null');const j=journeys.find(j=>j.id===t?.journeyId);return j&&Number.isInteger(t.index)&&t.index>=0&&t.index<j.steps.length?t:null}catch{return null}}

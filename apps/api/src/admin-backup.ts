@@ -15,7 +15,7 @@ const FORMAT='nexus-enviro-application-snapshot',VERSION=1;
 const BASE='/api/v1/sites/:siteId/admin';
 const CONFIRM='RESTORE TO EMPTY RECOVERY DATABASE';
 // FK insertion order. Check against generated Prisma metadata to fail closed when new modules add tables.
-const TABLES=['Tenant','Role','Company','Site','User','Membership','Evidence','EvidencePayload','EvidenceReview','EvidenceHold','Permit','RuleVersion','Project','WorkPackage','ProjectBudget','ProjectBudgetLine','ProjectOrder','ProjectCost','ProjectCondition','CapacityChange','ProjectMutation','OpsCustomer','OpsContract','OpsTrip','OpsCollection','OpsWaste','OpsRecipient','OpsWasteEvent','OpsSafetyCase','OpsSafetyAction','OpsWorkerCheck','OpsMutation','AuditEvent','OutboxEvent'] as const;
+const TABLES=['Tenant','Role','Company','Site','User','Membership','Evidence','EvidencePayload','EvidenceReview','EvidenceHold','Permit','RuleVersion','Project','WorkPackage','ProjectBudget','ProjectBudgetLine','ProjectOrder','ProjectCost','ProjectCondition','CapacityChange','ProjectMutation','OpsCustomer','OpsContract','OpsTrip','OpsCollection','OpsWaste','OpsRecipient','OpsWasteEvent','OpsSafetyCase','OpsSafetyAction','OpsWorkerCheck','OpsMutation','DraftInvoice','BillableEvent','InvoiceReview','DemoPayment','ReportRun','ReportReview','CommercialMutation','AuditEvent','OutboxEvent'] as const;
 type Table=typeof TABLES[number];
 const models=new Map(Prisma.dmmf.datamodel.models.map(m=>[m.name,m]));
 function checkModels(){
