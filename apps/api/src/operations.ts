@@ -40,6 +40,31 @@ function caseState(c:{severity:string;dueAt:Date;notificationDueAt:Date|null;act
 async function appendWaste(tx:Tx,a:Scope,wasteId:string,kind:string,data:Prisma.InputJsonValue,more:{weight?:string;residue?:string;evidenceId?:string;recipientId?:string}={}){
  return tx.opsWasteEvent.create({data:{id:randomUUID(),...scopeWhere(a),wasteId,kind,data,createdBy:a.userId,...more}});
 }
+export async function readTrace(tx:Tx,a:Scope,barcode:string){
+ const w=await tx.opsWaste.findFirst({where:{...scopeWhere(a),barcode}});if(!w)throw fail(404,'Barcode not found');
+ return traceState(await getWaste(tx,a,w.id));
+}
+export async function readDailyRegister(tx:Tx,a:Scope,day:string){
+  const start=new Date(day+'T00:00:00Z');if(!Number.isFinite(start.getTime())||start.toISOString().slice(0,10)!==day)throw fail(400,'Invalid date');
+  const end=new Date(start.getTime()+86400000),where=scopeWhere(a);
+  const rows=await (async()=>{
+   const list=await tx.opsWaste.findMany({where:{...where,collectedAt:{lt:end}},select:{id:true,collectedAt:true},orderBy:{collectedAt:'asc'}});
+   const output=[];for(const row of list){
+    const w=await getWaste(tx,a,row.id),before=w.events.filter(e=>e.createdAt<start),through=w.events.filter(e=>e.createdAt<end);
+    if(row.collectedAt<start&&before.some(e=>e.kind==='RECEIPT')&&!w.events.some(e=>e.createdAt>=start&&e.createdAt<end)&&balance({...w,events:before}).untreatedClosingKg==='0.000'&&balance({...w,events:before}).residueClosingKg==='0.000')continue;
+    output.push({wasteId:w.id,barcode:w.barcode,category:w.category,collectedAt:w.collectedAt,opening:row.collectedAt>=start?reconcile('0.000',[]):balance({...w,events:before}),closing:balance({...w,events:through}),events:through.filter(e=>e.createdAt>=start).map(e=>({id:e.id,kind:e.kind,weight:e.weight?.toString()??null,residue:e.residue?.toString()??null,createdAt:e.createdAt}))});
+   }return output;
+  })();const totals=Object.keys(demoTaxonomy).map(category=>{
+   const items=rows.filter(r=>r.category===category),sum=(values:string[])=>kg(values.reduce((n,v)=>n+grams(v),0n));
+   const eventSum=(kind:string,field:'weight'|'residue')=>sum(items.flatMap(r=>r.events.filter(e=>e.kind===kind&&e[field]!==null).map(e=>e[field]!)));
+   return {category,openingUntreatedKg:sum(items.map(r=>r.opening.untreatedClosingKg)),receivedKg:eventSum('RECEIPT','weight'),treatedKg:eventSum('TREATMENT','weight'),closingUntreatedKg:sum(items.map(r=>r.closing.untreatedClosingKg)),openingResidueKg:sum(items.map(r=>r.opening.residueClosingKg)),generatedResidueKg:eventSum('TREATMENT','residue'),dispatchedResidueKg:eventSum('DISPOSAL','weight'),closingResidueKg:sum(items.map(r=>r.closing.residueClosingKg))};
+  });return {date:day,zone:'UTC',rows,totals,demo:true};
+}
+export async function readSafetyCases(tx:Tx,a:Scope,incidentId?:string){
+ const rows=await tx.opsSafetyCase.findMany({where:{...scopeWhere(a),...(incidentId?{id:incidentId}:{})},include:{actions:{orderBy:{createdAt:'asc'}}},take:100,orderBy:{occurredAt:'desc'}});
+ if(incidentId&&!rows.length)throw fail(404,'Incident not found');
+ return rows.map(c=>({...c,...caseState(c),demo:true}));
+}
 export function registerOperations(app:Express,db:PrismaClient,scope:(req:Request,res:Response,p:string)=>Scope){
  app.get(base,async(req,res)=>{
   const a=scope(req,res,'ops:read'),where=scopeWhere(a);
@@ -52,28 +77,15 @@ export function registerOperations(app:Express,db:PrismaClient,scope:(req:Reques
   res.json({customers,contracts,trips,collections:collections.map(c=>({...c,overdue:c.status==='SCHEDULED'&&c.dueAt<new Date(),gps:c.trip.gpsLat===null?'UNKNOWN':'SIMULATED'})),packages,recipients,taxonomy:demoTaxonomy,taxonomyVersion,demo:true});
  });
  app.get(base+'/trace',async(req,res)=>{
-  const a=scope(req,res,'ops:read'),barcode=name.parse(req.query.barcode);const w=await db.opsWaste.findFirst({where:{...scopeWhere(a),barcode}});if(!w)throw fail(404,'Barcode not found');
-  res.json(await db.$transaction(async tx=>traceState(await getWaste(tx,a,w.id)),{isolationLevel:'RepeatableRead'}));
+  const a=scope(req,res,'ops:read'),barcode=name.parse(req.query.barcode);
+  res.json(await db.$transaction(tx=>readTrace(tx,a,barcode),{isolationLevel:'RepeatableRead'}));
  });
  app.get(base+'/register',async(req,res)=>{
-  const a=scope(req,res,'ops:read'),day=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).parse(req.query.date),start=new Date(day+'T00:00:00Z');if(!Number.isFinite(start.getTime())||start.toISOString().slice(0,10)!==day)throw fail(400,'Invalid date');
-  const end=new Date(start.getTime()+86400000),where=scopeWhere(a);
-  const rows=await db.$transaction(async tx=>{
-   const list=await tx.opsWaste.findMany({where:{...where,collectedAt:{lt:end}},select:{id:true,collectedAt:true},orderBy:{collectedAt:'asc'}});
-   const output=[];for(const row of list){
-    const w=await getWaste(tx,a,row.id),before=w.events.filter(e=>e.createdAt<start),through=w.events.filter(e=>e.createdAt<end);
-    if(row.collectedAt<start&&before.some(e=>e.kind==='RECEIPT')&&!w.events.some(e=>e.createdAt>=start&&e.createdAt<end)&&balance({...w,events:before}).untreatedClosingKg==='0.000'&&balance({...w,events:before}).residueClosingKg==='0.000')continue;
-    output.push({barcode:w.barcode,category:w.category,collectedAt:w.collectedAt,opening:row.collectedAt>=start?reconcile('0.000',[]):balance({...w,events:before}),closing:balance({...w,events:through}),events:through.filter(e=>e.createdAt>=start).map(e=>({kind:e.kind,weight:e.weight?.toString()??null,residue:e.residue?.toString()??null,createdAt:e.createdAt}))});
-   }return output;
-  },{isolationLevel:'RepeatableRead',timeout:30000});const totals=Object.keys(demoTaxonomy).map(category=>{
-   const items=rows.filter(r=>r.category===category),sum=(values:string[])=>kg(values.reduce((n,v)=>n+grams(v),0n));
-   const eventSum=(kind:string,field:'weight'|'residue')=>sum(items.flatMap(r=>r.events.filter(e=>e.kind===kind&&e[field]!==null).map(e=>e[field]!)));
-   return {category,openingUntreatedKg:sum(items.map(r=>r.opening.untreatedClosingKg)),receivedKg:eventSum('RECEIPT','weight'),treatedKg:eventSum('TREATMENT','weight'),closingUntreatedKg:sum(items.map(r=>r.closing.untreatedClosingKg)),openingResidueKg:sum(items.map(r=>r.opening.residueClosingKg)),generatedResidueKg:eventSum('TREATMENT','residue'),dispatchedResidueKg:eventSum('DISPOSAL','weight'),closingResidueKg:sum(items.map(r=>r.closing.residueClosingKg))};
-  });res.json({date:day,zone:'UTC',rows,totals,demo:true});
+  const a=scope(req,res,'ops:read'),day=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).parse(req.query.date);
+  res.json(await db.$transaction(tx=>readDailyRegister(tx,a,day),{isolationLevel:'RepeatableRead',timeout:30000}));
  });
  app.get(base+'/cases',async(req,res)=>{
-  const a=scope(req,res,'safety:read'),rows=await db.opsSafetyCase.findMany({where:scopeWhere(a),include:{actions:{orderBy:{createdAt:'asc'}}},take:100,orderBy:{occurredAt:'desc'}});
-  res.json(rows.map(c=>({...c,...caseState(c),demo:true})));
+  const a=scope(req,res,'safety:read');res.json(await readSafetyCases(db,a));
  });
  app.get(base+'/workers',async(req,res)=>{
   const a=scope(req,res,'safety:read'),rows=await db.opsWorkerCheck.findMany({where:scopeWhere(a),take:100,orderBy:{createdAt:'desc'}});

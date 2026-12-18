@@ -1,4 +1,4 @@
-name: MVP validation (G01–G04 commercial and reporting)
+name: MVP validation (G01–G05 MCP foundation)
 on: [push, pull_request]
 jobs:
   validate:
@@ -13,6 +13,7 @@ jobs:
       DATABASE_URL: postgresql://enviro:test-only-password@localhost:5432/enviro
       DEMO_PASSWORD: test-only-password-123
       JWT_SECRET: ci-only-test-secret-not-for-deployment-123
+      MCP_DEMO_ENABLED: "true"
       DEVOPS_ADMIN_ENABLED: "true"
       DEVOPS_ADMIN_EMAIL: devops@ratxen-demo.invalid
       DEVOPS_ADMIN_PASSWORD: ci-only-devops-synthetic-123
@@ -59,6 +60,16 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://localhost:3001/health && break; sleep 1; done
           curl -fsS http://localhost:3001/health
           node tests/g04-commercial.mjs || { cat api-g04.log; exit 1; }
+      - name: G05 MCP SDK and security integration
+        run: |
+          fuser -k 3001/tcp 5173/tcp || true
+          sleep 1
+          setsid npm run dev -w @enviro/api > api-g05.log 2>&1 &
+          API_PID=$!
+          trap 'kill -- -"$API_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://localhost:3001/health && break; sleep 1; done
+          curl -fsS http://localhost:3001/health
+          node tests/g05-mcp.mjs || { cat api-g05.log; exit 1; }
       - run: |
           set -euo pipefail
           for mode in tenant full; do
@@ -114,6 +125,7 @@ jobs:
             api.log
             api-g03.log
             api-g04.log
+            api-g05.log
             api-recovery-*.log
             web-e2e.log
             api-e2e.log

@@ -37,7 +37,7 @@ async function acceptedEvidence(tx:Tx,a:Scope,evidenceId:string){
  const e=await tx.evidence.findFirst({where:{...scopeWhere(a),id:evidenceId},include:{payload:true,review:true}});
  return !!e?.payload&&e.review?.outcome==='ACCEPTED'&&hash(e.payload.content)===e.sha256;
 }
-async function details(tx:Tx,a:Scope,projectId:string){
+export async function details(tx:Tx,a:Scope,projectId:string){
  const project=await requireProject(tx,a,projectId),w=projectWhere(a,projectId);
  const [work,budgets,orders,costs,conditions,changes,permits]=await Promise.all([
   tx.workPackage.findMany({where:w,orderBy:{code:'asc'}}),

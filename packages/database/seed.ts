@@ -13,7 +13,7 @@ const roles={
  auditor:['permit:read','rule:read','evidence:read','audit:read','project:read','ops:read','finance:read','report:read']
 };
 try{
- for(const [id,permissions] of Object.entries(roles))await db.role.upsert({where:{id},update:{permissions},create:{id,permissions}});
+ for(const [id,permissions] of Object.entries(roles))await db.role.upsert({where:{id},update:{permissions:[...permissions,'mcp:use']},create:{id,permissions:[...permissions,'mcp:use']}});
  for(const tenantId of ['ayush-demo','other-demo']){
   await db.tenant.upsert({where:{id:tenantId},update:{},create:{id:tenantId,name:tenantId==='ayush-demo'?'Ayush Envirotech — synthetic demo':'Isolation test tenant'}});
   const companyName='Synthetic demonstration',companyId='company-'+createHash('md5').update(companyName).digest('hex');

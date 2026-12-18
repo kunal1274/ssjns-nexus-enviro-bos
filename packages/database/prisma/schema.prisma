@@ -39,6 +39,7 @@ model Site {
   draftInvoices DraftInvoice[]
   reportRuns ReportRun[]
   commercialMutations CommercialMutation[]
+ toolExecutions ToolExecution[]
   permits Permit[]
   rules RuleVersion[]
   evidence Evidence[]
@@ -600,4 +601,19 @@ model CommercialMutation {
  createdAt DateTime @default(now())
  site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
  @@id([tenantId,siteId,actorId,key])
+}
+
+model ToolExecution {
+ id String @id
+ tenantId String
+ siteId String
+ actorId String
+ traceId String
+ tool String
+ outcome String
+ sourceCount Int
+ durationMs Int
+ createdAt DateTime @default(now())
+ site Site @relation(fields:[tenantId,siteId],references:[tenantId,id])
+ @@index([tenantId,siteId,createdAt])
 }

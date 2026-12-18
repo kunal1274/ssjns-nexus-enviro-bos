@@ -129,3 +129,7 @@ Observed logs (UTC):
 ```
 
 Clean Prisma schema validation and migration/repeat seed; 13 domain tests, TypeScript, Vite build, G01–G04 REST/DB integration, tenant/full JSON restoration and native PostgreSQL Linux backup/restore (including G04 records), seven Playwright scenarios passed. Report preview export verified NOT_SUBMITTED, no stale review metadata. Local Mac Docker rebuild and customer/manual acceptance remain unobserved. L0 synthetic billing and report working papers only; C16 official field validation and regulatory submission not complete; no production approval. No merge. G05 read-only MCP next after local review.
+
+
+## G05 local AI/MCP candidate — 19 December 2026
+User authorized continuation toward MVP with architecture continuity. Feature branch feature/g05-ai-mcp extends verified G04 22cf891. Implemented 11 actual read-only MCP tools (10 business + permission-scoped discovery), local authenticated SDK Streamable HTTP adapter, live React tool explorer and sixth guided journey; append-only execution audit included in recovery manifest. Reuses project, operations and commercial read services. No external LLM, SQL, shell or device controls. G06 telemetry tools deferred until simulated records exist. Local domain tests 13/13; GitHub Actions integration verification pending. See docs/G05_MCP.md. No production launch or merge.

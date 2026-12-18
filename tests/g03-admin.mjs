@@ -26,7 +26,8 @@ try{
   await call(admin,site+'/backup',{scope:'FULL'},403);await call(admin,site+'/backup',{scope:'TENANT',tenantId:'other-demo'},403);
   const archive=await call(admin,site+'/backup',{scope:'TENANT'},200);
   for(const rows of Object.values(archive.payload.tables)) for(const row of rows) if('tenantId' in row)assert.equal(row.tenantId,'ayush-demo');
-  assert.ok(archive.payload.tables.User.length);assert.ok(archive.payload.tables.User.every(u=>!('passwordHash' in u)));
+  assert.ok(archive.payload.tables.ToolExecution.some(t=>t.outcome==='SUCCESS'));
+ assert.ok(archive.payload.tables.User.length);assert.ok(archive.payload.tables.User.every(u=>!('passwordHash' in u)));
   const info=await call(admin,site+'/restore/validate',archive,200);assert.equal(info.scope,'TENANT');assert.ok(info.records>0);
   await call(admin,site+'/restore/validate',{...archive,sha256:'a'.repeat(64)},409);
   await call(admin,site+'/restore',{archive,confirmation:conf},403);

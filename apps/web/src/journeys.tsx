@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-export type JourneyStep={title:string;location:'Projects'|'Operations'|'Commercial'|'Reports';subtab:string;target:string;instruction:string;expected:string;role?:'maker'|'reviewer';barcode?:string;caseRef?:string};
+export type JourneyStep={title:string;location:'Projects'|'Operations'|'Commercial'|'Reports'|'AI & MCP';subtab:string;target:string;instruction:string;expected:string;role?:'maker'|'reviewer';barcode?:string;caseRef?:string};
 type Journey={id:string;title:string;subtitle:string;sample:string;icon:string;steps:JourneyStep[]};
 export type TourPosition={journeyId:string;index:number};
 export const journeys:Journey[]=[
@@ -37,8 +37,13 @@ export const journeys:Journey[]=[
   {title:'Inspect compliance states',location:'Reports',subtab:'Compliance calendar',target:'report-calendar',instruction:'Filter Unknown and Exception. Inspect missing scope and overdue tasks. These are not government approvals.',expected:'Missing evidence never appears as verified.'},
   {title:'Reconcile annual working paper',location:'Reports',subtab:'Annual working paper',target:'report-preview',role:'maker',instruction:'Leave the previous calendar year selected. First reconcile without evidence to see a blocker. Then select the accepted G04 coverage fixture (ID ends g04-coverage), reconcile again and save draft working paper.',expected:'Historical operational totals reconcile; missing dataset coverage prevents review.'},
   {title:'Independently review dataset',location:'Reports',subtab:'Report register',target:'report-register',role:'reviewer',instruction:'Sign in as reviewer, choose the saved version, inspect source counts and blockers and record a review note only when eligible.',expected:'Synthetic dataset may be reviewed; not a certified form or submitted report.'}
+ ]},
+ {id:'mcp',title:'Ask trusted business data',subtitle:'Connect to a real local MCP server, discover tools and inspect traceable business results.',sample:'DEMO-EXP · project budget; DEMO-COMPLETE-001 · waste trace',icon:'06',steps:[
+  {title:'Connect to MCP',location:'AI & MCP',subtab:'',target:'mcp-connect',instruction:'Click Connect & discover tools. This uses the actual local MCP protocol and current user session.',expected:'Connection and available tool count appear.'},
+  {title:'Choose the project budget tool',location:'AI & MCP',subtab:'',target:'mcp-catalog',instruction:'Select get project budget summary, then choose the synthetic expansion project.',expected:'Only authorised tools and scoped record choices are shown.'},
+  {title:'Run a read-only request',location:'AI & MCP',subtab:'',target:'mcp-run',instruction:'Click Run selected tool. Compare the budget and actuals with Projects.',expected:'A live result with execution ID, source references and exact values; no business mutation.'},
+  {title:'Inspect traceability',location:'AI & MCP',subtab:'',target:'mcp-result',instruction:'Expand Source IDs and audit trace. Try trace waste barcode for DEMO-COMPLETE-001. Review unknown compliance through get permit scope.',expected:'Data, scope, limitations and source references are explicit; no AI or regulatory claims.'}
  ]}
-
 ];
 const storageKey='nexus-enviro-demo-tour-v1';
 export function restoreTour():TourPosition|null{try{const t=JSON.parse(sessionStorage.getItem(storageKey)??'null');const j=journeys.find(j=>j.id===t?.journeyId);return j&&Number.isInteger(t.index)&&t.index>=0&&t.index<j.steps.length?t:null}catch{return null}}
