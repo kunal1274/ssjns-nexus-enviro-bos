@@ -42,7 +42,14 @@ test('maker signs in, creates synthetic evidence and cannot see audit section',a
  const actual=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(project.summary.actual));
  await expect(page.locator('[data-tour="tower-expansion"]').getByText(actual,{exact:true}).first()).toBeVisible();
  await expect(page.locator('[data-tour="tower-readiness"]').getByText('Unknown',{exact:true})).toBeVisible();
+ const currencyFits=()=>page.locator('[data-tour="tower-expansion"] .long-currency').evaluateAll(nodes=>nodes.length>0&&nodes.every(n=>{const r=document.createRange();r.selectNodeContents(n);return r.getClientRects().length===1&&r.getBoundingClientRect().width<=n.getBoundingClientRect().width+1}));
+ await expect.poll(currencyFits).toBe(true);
  await page.screenshot({path:testInfo.outputPath('ui-facility-expansion-desktop.png'),animations:'disabled',fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ await expect.poll(currencyFits).toBe(true);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ await page.screenshot({path:testInfo.outputPath('ui-facility-expansion-mobile.png'),animations:'disabled',fullPage:true});
+ await page.setViewportSize({width:1440,height:900});
  await page.getByRole('button',{name:'User Journeys',exact:true}).click();
  await expect(page.getByRole('heading',{name:'IT administrator — on-premise recovery readiness'})).toHaveCount(0);
  await page.getByRole('button',{name:/Review operating performance/}).click();

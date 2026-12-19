@@ -160,7 +160,7 @@ pre { background: #f0f5f1; border-radius: 9px; font-size: 12px; }
 .tower-toolbar label { margin: 0; }
 .tower-toolbar select { width: min(100%,250px); }
 .tower-toolbar > small { padding: 0 0 10px; }
-.tower-metric { position: relative; border-radius: 12px; padding: 16px; min-width: 0; gap: 9px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.tower-metric { container-type: inline-size; position: relative; border-radius: 12px; padding: 16px; min-width: 0; gap: 9px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .tower-metric .metric-label { font-size: 12px; font-weight: 650; color: var(--muted); }
 .tower-metric .metric-note { font-size: 11px; color: var(--subtle); line-height: 1.4; }
 .tower-headline-grid > .tower-metric { min-height: 122px; }
@@ -296,3 +296,6 @@ pre { background: #f0f5f1; border-radius: 9px; font-size: 12px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; scroll-behavior: auto !important; }
 }
+
+/* Retain exact INR amounts without splitting ordinary capex values across lines. */
+.tower-metric strong.long-currency { font-size: 16px; font-size: clamp(11px, 9cqw, 26px); font-variant-numeric: tabular-nums; }

@@ -11,7 +11,7 @@ type Source<T>={data?:T;error?:string};
 const money=(n:string|undefined)=>n===undefined?'Unknown':new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n));
 const kg=(n:string|undefined)=>n===undefined?'Unknown':Number(n).toLocaleString('en-IN',{minimumFractionDigits:3,maximumFractionDigits:3})+' kg';
 const stamp=(s:string)=>new Date(s).toLocaleString('en-IN',{timeZone:'UTC'})+' UTC';
-function Metric({name,value,note}:{name:string;value:string|number;note?:string}){return <article className="tower-metric"><small className="metric-label">{name}</small><strong>{value}</strong>{note&&<small className="metric-note">{note}</small>}</article>}
+function Metric({name,value,note}:{name:string;value:string|number;note?:string}){return <article className="tower-metric"><small className="metric-label">{name}</small><strong className={typeof value==='string'&&value.startsWith('₹')&&value.length>11?'long-currency':undefined}>{value}</strong>{note&&<small className="metric-note">{note}</small>}</article>}
 function Failure({source}:{source:Source<unknown>}){return source.error?<p role="alert" className="error">Source unavailable: {source.error}</p>:null}
 
 export function ControlTower({api,permissions,navigate,guide}:{api:Api;permissions:string[];navigate:(tab:string)=>void;guide?:{id:string;subtab:string}}){
