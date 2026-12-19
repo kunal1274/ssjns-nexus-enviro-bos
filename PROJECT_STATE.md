@@ -164,3 +164,6 @@ Tested code `de3d6d7290a2ea2cc3eb14427fb4af29b836cb6c`; Actions [50443770427](ht
 
 ## G08A UI refinement — candidate
 Dedicated branch from G08A.1 verified code + gate notes. Reference-inspired, visually distinct Nexus Enviro theme, responsive sidebar, login, command center and consistent module styling; no new features, schema, data, endpoint or role change. Regression and real-frame screenshots integrated into existing G01 browser case. See docs/G08A_UI_REFINEMENT.md. G08A.2 remains next after visual review.
+
+### G08A UI refinement — development verification passed (19 December 2026)
+Code `7ea178d4a441e823c69d0f5df3aa2f93a94eda55`; Actions [50445072293](https://github.com/kunal1274/ssjns-nexus-enviro-bos/actions/runs/50445072293) validate and compose-smoke succeeded. 15/15 domain and nine Playwright cases, typecheck/build, G01–G07 integration/security/MCP, tenant/full and isolated native recovery, non-root Compose passed. Real login, operations desktop/mobile and expansion desktop/mobile screenshot evidence; original capex wrapping fixed with responsive exact INR sizing and asserted at 1440/390px. No schema, data, dependencies, features or permissions changed. Prior production advisory blocker and local/client acceptance remain open. See docs/G08A_UI_REFINEMENT.md. G08A.2 not started; await user review; no merge.
