@@ -153,3 +153,7 @@ Tested code 7115aa6d527c23c495803877b2b8b87ad4febbc8; Actions run 50378343862 bo
 
 ## G08 customer evaluation preparation — 19 December 2026
 Branch feature/g08-client-evaluation from verified G07 dc5d1ba. Documentation only: docs/G08_CUSTOMER_EVALUATION.md covers 45-minute live demo, three synthetic scenarios, role switching, MCP/admin, preflight, evidence, fallback and pilot discovery. Corrected stale journey count and lockfile note. No runtime changes, no new tests required for documentation only; G07 tested baseline remains 7115aa6 (workflow 50378343862). Private client proposal/presentation kept off public repo. Local rehearsal, customer review, pricing, pilot acceptance, production security and deployment pending. No merge.
+
+
+## G08A.1 control tower candidate — 19 December 2026
+Branch feature/g08a-control-tower from G08 d9d8420. Updated CBWTF plan and 15 synthetic exception scenarios in docs/G08A_CBWTF_ENHANCEMENTS.md. New read-only scoped 7/30-day recorded operations summary, dual-view existing operations / expansion dashboard using current project/billing/calendar services, explicit NOT_CONNECTED regulatory status, four additional permission-aware persona journeys and tests. No migration or altered seeds; 30-day isolated fixture scale, sync queue, OCR/offline, shift assignment, batch outputs and tiered billing remain planned. CI and customer/local rehearsal pending; no merge or production approval.

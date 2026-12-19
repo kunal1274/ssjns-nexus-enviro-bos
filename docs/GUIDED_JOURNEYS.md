@@ -1,5 +1,5 @@
 # Guided journey framework
-User Journeys menu → choose one of 7 workflows, or select any step node. The coach opens the real section/subtab, loads selected sample record where possible and identifies a stable data-tour anchor. Use Back, Next step, Locate step or Exit guide. Motion respects reduced-motion preferences. Session storage retains only selected journey/step within the browser tab, including when switching maker/reviewer; no passwords or transaction data stored by the guide.
+User Journeys menu → choose an available workflow, or select any step node. The coach opens the real section/subtab, loads selected sample record where possible and identifies a stable data-tour anchor. Use Back, Next step, Locate step or Exit guide. Motion respects reduced-motion preferences. Session storage retains only selected journey/step within the browser tab, including when switching maker/reviewer; no passwords or transaction data stored by the guide.
 1. Expansion project: DEMO-EXP → actual/commitment summary → PO → evidence-dependent readiness.
 2. Barcode custody: DEMO-CONTRACT-01 → reference closed DEMO-COMPLETE-001 → DEMO-ROUTINE-001 (10 kg) → receipt → synthetic treatment (2 kg residue) → synthetic dispatch → mass balance. If the fixture was already used, inspect it, or create a fresh unique barcode using DEMO-COL-ROUTINE and the same fictional category. Age alert may appear as fixture time passes; independently review before continuing.
 3. Exception/CAPA: DEMO-VARIANCE-001 (12 kg collected, 11.5 kg receipt) → independent variance/age review → DEMO-INC-001 → maker notification/CAPA record → reviewer closure → daily register.
@@ -13,3 +13,11 @@ Implementation registry: apps/web/src/journeys.tsx; anchors in projects.tsx and 
 
 ## Browser evidence
 GitHub Actions run 50349866792 succeeded; tests/e2e/g03.spec.ts tested project menu and highlights, record receipt, guide step navigation, role warning and resumed review after sign-out/sign-in. Tests verify representative path, not every step or device size. Manual acceptance remains required.
+
+
+## G08A.1 role-oriented additions (candidate)
+Eleven guide definitions overall; the library displays only journeys whose screens the current scoped permissions allow. Persona labels are educational, not RBAC assignments. Existing seven journeys retained.
+8. Owner control tower: period source metrics → regulator connectivity (not connected) → selected expansion capex → approval readiness.
+9. Plant supervisor: stage throughput → recorded variance → daily register.
+10. EHS: environmental attention → compliance calendar → simulated monitoring.
+11. IT administrator: allowed backup scopes → OS installation commands → isolated recovery procedure.

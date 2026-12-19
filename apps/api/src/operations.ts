@@ -76,6 +76,35 @@ export function registerOperations(app:Express,db:PrismaClient,scope:(req:Reques
   ]);
   res.json({customers,contracts,trips,collections:collections.map(c=>({...c,overdue:c.status==='SCHEDULED'&&c.dueAt<new Date(),gps:c.trip.gpsLat===null?'UNKNOWN':'SIMULATED'})),packages,recipients,taxonomy:demoTaxonomy,taxonomyVersion,demo:true});
  });
+ // Exact scoped headline totals, not the limited Operations list. Each stage is
+ // attributed to its own event timestamp; a receipt need not belong to a collection in this window.
+ app.get(base+'/control-tower',async(req,res)=>{
+  const a=scope(req,res,'ops:read'),where=scopeWhere(a),{days}=z.object({days:z.enum(['7','30']).default('30')}).strict().parse(req.query);
+  const now=new Date(),start=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())-(Number(days)-1)*86400000);
+  const period={gte:start,lte:now};
+  res.json(await db.$transaction(async tx=>{
+   const [customers,vehicles,missed,collections,stageRows,variance]=await Promise.all([
+    tx.opsCustomer.count({where}),
+    tx.opsTrip.groupBy({by:['vehicleRef'],where}),
+    tx.opsCollection.count({where:{...where,status:'SCHEDULED',dueAt:{lt:now}}}),
+    tx.opsWaste.aggregate({where:{...where,collectedAt:period},_count:{_all:true},_sum:{collectedKg:true}}),
+    tx.opsWasteEvent.groupBy({by:['kind'],where:{...where,createdAt:period,kind:{in:['RECEIPT','TREATMENT','DISPOSAL']}},_sum:{weight:true,residue:true},_count:{_all:true}}),
+    tx.$queryRaw<{count:bigint}[]>`SELECT COUNT(*) AS count FROM "OpsWasteEvent" e JOIN "OpsWaste" w ON w."id"=e."wasteId" AND w."tenantId"=e."tenantId" AND w."siteId"=e."siteId" WHERE e."tenantId"=${a.tenantId} AND e."siteId"=${a.siteId} AND e."kind"='RECEIPT' AND e."createdAt">=${start} AND e."createdAt"<=${now} AND e."weight"<>w."collectedKg"`
+   ]);
+   const stage=(kind:string)=>stageRows.find(r=>r.kind===kind);
+   const decimal=(v:Prisma.Decimal|null|undefined)=>v?.toFixed(3)??'0.000';
+   return {demo:true,productionAuthorised:false,asOf:now.toISOString(),from:start.toISOString(),zone:'UTC',days:Number(days),
+    recordedCustomers:customers,recordedVehicleReferences:vehicles.length,overdueScheduledPickups:missed,
+    collected:{count:collections._count._all,kg:decimal(collections._sum.collectedKg)},
+    received:{count:stage('RECEIPT')?._count._all??0,kg:decimal(stage('RECEIPT')?._sum.weight)},
+    treated:{count:stage('TREATMENT')?._count._all??0,kg:decimal(stage('TREATMENT')?._sum.weight)},
+    residueGeneratedKg:decimal(stage('TREATMENT')?._sum.residue),residueDispatchedKg:decimal(stage('DISPOSAL')?._sum.weight),
+    receiptVarianceEvents:Number(variance[0]?.count??0n),
+    regulatorSync:{mode:'NOT_CONNECTED',acknowledgedEvents:null,pendingEvents:null,failedEvents:null},
+    limitations:['Stage totals use each event timestamp, not a closed cohort or stock balance.','Receipt variance events include reviewed and unresolved discrepancies.','Vehicle references are recorded trip identifiers, not active fleet certification.','No live regulator interface or acknowledgements exist in this gate.']
+   };
+  },{isolationLevel:'RepeatableRead'}));
+ });
  app.get(base+'/trace',async(req,res)=>{
   const a=scope(req,res,'ops:read'),barcode=name.parse(req.query.barcode);
   res.json(await db.$transaction(tx=>readTrace(tx,a,barcode),{isolationLevel:'RepeatableRead'}));
