@@ -160,3 +160,7 @@ Branch feature/g08a-control-tower from G08 d9d8420. Updated CBWTF plan and 15 sy
 
 ## G08A.1 development verification — passed (19 December 2026)
 Tested code `de3d6d7290a2ea2cc3eb14427fb4af29b836cb6c`; Actions [50443770427](https://github.com/kunal1274/ssjns-nexus-enviro-bos/actions/runs/50443770427), validate and compose-smoke succeeded. Verified pinned npm ci, repository hygiene, Prisma validation/generate/migrate/repeated seed, 15 domain tests, TypeScript checks, frontend build, G01–G07 REST/MCP/security, tenant/full logical recovery and native Linux backup/isolated recovery, nine Playwright tests (including new scoped control tower and owner/IT guide assertions), non-root local Compose startup. No new migration or dependency. Separate lint command not configured; tracked-file hygiene and typecheck ran. Four high Prisma-related advisories and zero critical remain; production launch blocked. No Mac local/customer acceptance, visual multi-device inspection or actual regulator integration tested. New 30-day fixture data and remaining enhancements intentionally pending G08A.2 onward. No merge.
+
+
+## G08A UI refinement — candidate
+Dedicated branch from G08A.1 verified code + gate notes. Reference-inspired, visually distinct Nexus Enviro theme, responsive sidebar, login, command center and consistent module styling; no new features, schema, data, endpoint or role change. Regression and real-frame screenshots integrated into existing G01 browser case. See docs/G08A_UI_REFINEMENT.md. G08A.2 remains next after visual review.

@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
-test('maker signs in, creates synthetic evidence and cannot see audit section',async({page})=>{
- await page.goto('/');await page.getByLabel('Email',{exact:true}).fill('maker@ayush-demo.invalid');await page.getByLabel('Password',{exact:true}).fill(process.env.DEMO_PASSWORD!);const signedIn=page.waitForResponse(r=>r.url().includes('/api/v1/auth/login')&&r.status()===200);await page.getByRole('button',{name:'Sign in'}).click();const {token}=await (await signedIn).json();
+test('maker signs in, creates synthetic evidence and cannot see audit section',async({page},testInfo)=>{
+ await page.goto('/');await page.setViewportSize({width:1440,height:900});await page.screenshot({path:testInfo.outputPath('ui-login.png'),animations:'disabled'});await page.getByLabel('Email',{exact:true}).fill('maker@ayush-demo.invalid');await page.getByLabel('Password',{exact:true}).fill(process.env.DEMO_PASSWORD!);const signedIn=page.waitForResponse(r=>r.url().includes('/api/v1/auth/login')&&r.status()===200);await page.getByRole('button',{name:'Sign in'}).click();const {token}=await (await signedIn).json();
  await expect(page.getByRole('heading',{name:'Facility overview'})).toBeVisible();
  await expect(page.getByRole('button',{name:'Audit',exact:true})).toHaveCount(0);
  // G08A.1: exercise the real, scoped control tower in this already-authenticated browser.
@@ -22,6 +22,18 @@ test('maker signs in, creates synthetic evidence and cannot see audit section',a
  await expect(page.getByRole('heading',{name:'Owner command center'})).toBeVisible();
  await expect(page.locator('[data-tour="tower-operations"]').getByText(Number(data.collected.kg).toLocaleString('en-IN',{minimumFractionDigits:3,maximumFractionDigits:3})+' kg',{exact:true}).first()).toBeVisible();
  await expect(page.locator('[data-tour="tower-sync"]').getByText('NOT CONNECTED',{exact:true})).toBeVisible();
+ // UI-only gate: visual evidence from authentic recorded fixture, no staged numbers.
+ await expect(page.getByRole('button',{name:'Control Tower',exact:true})).toHaveAttribute('aria-current','page');
+ await page.screenshot({path:testInfo.outputPath('ui-control-tower-desktop.png'),animations:'disabled',fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ await expect(page.getByRole('button',{name:/Workspace menu/})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ await page.getByRole('button',{name:/Workspace menu/}).click();
+ await expect(page.getByRole('button',{name:'Operations',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:/Workspace menu/}).click();
+ await page.screenshot({path:testInfo.outputPath('ui-control-tower-mobile.png'),animations:'disabled',fullPage:true});
+ await page.setViewportSize({width:1440,height:900});
+
  const windowResponse=page.waitForResponse(r=>r.url().includes('/operations/control-tower?days=7')&&r.ok());
  await page.getByLabel('Activity window').selectOption('7');expect((await (await windowResponse).json()).days).toBe(7);
  await page.getByRole('button',{name:'Facility expansion',exact:true}).click();
@@ -30,6 +42,7 @@ test('maker signs in, creates synthetic evidence and cannot see audit section',a
  const actual=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(project.summary.actual));
  await expect(page.locator('[data-tour="tower-expansion"]').getByText(actual,{exact:true}).first()).toBeVisible();
  await expect(page.locator('[data-tour="tower-readiness"]').getByText('Unknown',{exact:true})).toBeVisible();
+ await page.screenshot({path:testInfo.outputPath('ui-facility-expansion-desktop.png'),animations:'disabled',fullPage:true});
  await page.getByRole('button',{name:'User Journeys',exact:true}).click();
  await expect(page.getByRole('heading',{name:'IT administrator — on-premise recovery readiness'})).toHaveCount(0);
  await page.getByRole('button',{name:/Review operating performance/}).click();
