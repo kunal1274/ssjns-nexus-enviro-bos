@@ -1,0 +1,1 @@
+Source syntax transpilation succeeded for API, UI, Vite config, seed and password helper. REST smoke JS syntax check passed. Not a full typecheck.

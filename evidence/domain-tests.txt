@@ -1,0 +1,52 @@
+
+> test
+> node --experimental-strip-types --test tests/domain.test.ts
+
+TAP version 13
+# (node:1294) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: C01 draft expansion rejected; existing unaffected
+ok 1 - C01 draft expansion rejected; existing unaffected
+  ---
+  duration_ms: 1.123565
+  type: 'test'
+  ...
+# Subtest: C01 expired, ToR-only, insufficient and unreviewed scope rejected
+ok 2 - C01 expired, ToR-only, insufficient and unreviewed scope rejected
+  ---
+  duration_ms: 0.184958
+  type: 'test'
+  ...
+# Subtest: C01 unknown applicability cannot pass
+ok 3 - C01 unknown applicability cannot pass
+  ---
+  duration_ms: 0.271936
+  type: 'test'
+  ...
+# Subtest: C22 tenant/site/permission isolation
+ok 4 - C22 tenant/site/permission isolation
+  ---
+  duration_ms: 0.171371
+  type: 'test'
+  ...
+# Subtest: C22 maker checker separation
+ok 5 - C22 maker checker separation
+  ---
+  duration_ms: 0.129138
+  type: 'test'
+  ...
+# Subtest: C17 no delete; corrections retain original identifier
+ok 6 - C17 no delete; corrections retain original identifier
+  ---
+  duration_ms: 1.25947
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 140.708629

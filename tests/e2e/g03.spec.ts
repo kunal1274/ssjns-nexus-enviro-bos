@@ -1,0 +1,28 @@
+import {test,expect} from '@playwright/test';
+test('guided journey navigates actual tabs and highlights controls, then records custody receipt',async({page})=>{
+ await page.goto('/');await page.getByLabel('Email',{exact:true}).fill('maker@ayush-demo.invalid');await page.getByLabel('Password',{exact:true}).fill(process.env.DEMO_PASSWORD!);await page.getByRole('button',{name:'Sign in'}).click();
+ await page.getByRole('button',{name:'User Journeys',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Learn by doing'})).toBeVisible();
+ await page.getByRole('button',{name:'Start guide',exact:true}).first().click();
+ await expect(page.getByRole('complementary',{name:'Guided journey coach'})).toBeVisible();
+ await expect(page.locator('[data-tour="project-selector"]')).toHaveClass(/journey-highlight/);
+ await page.getByRole('button',{name:'Next step',exact:true}).click();
+ await expect(page.locator('[data-tour="project-financials"]')).toHaveClass(/journey-highlight/);
+ await page.getByRole('button',{name:'Exit guide'}).click();
+ await page.getByRole('button',{name:/Record the plant receipt/}).click();
+ await expect(page.getByLabel('Recorded barcode')).toHaveValue('DEMO-ROUTINE-001');
+ await expect(page.locator('[data-tour="ops-receipt-weight"]')).toHaveClass(/journey-highlight/);
+ await page.getByLabel('Received kg',{exact:true}).fill('10.000');
+ await page.getByRole('button',{name:'Record receipt',exact:true}).click();
+ await expect(page.getByRole('status')).toContainText('Receipt recorded');
+ await page.getByRole('button',{name:'Next step',exact:true}).click();
+ await expect(page.locator('[data-tour="ops-treatment"]')).toHaveClass(/journey-highlight/);
+ await page.getByRole('button',{name:'Exit guide'}).click();
+ await page.getByRole('button',{name:/Independent exception review/}).click();
+ await expect(page.getByText('Switch to the reviewer demo login',{exact:false})).toBeVisible();
+ await page.getByRole('button',{name:'Sign out'}).click();
+ await page.getByLabel('Email',{exact:true}).fill('reviewer@ayush-demo.invalid');await page.getByLabel('Password',{exact:true}).fill(process.env.DEMO_PASSWORD!);await page.getByRole('button',{name:'Sign in'}).click();
+ await expect(page.getByRole('complementary',{name:'Guided journey coach'})).toBeVisible();
+ await expect(page.locator('[data-tour="ops-exception-review"]')).toHaveClass(/journey-highlight/);
+ await expect(page.getByRole('button',{name:'Record independent demo review'})).toBeVisible();
+});

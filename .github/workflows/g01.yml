@@ -1,0 +1,198 @@
+name: MVP validation (G01–G07 release assurance)
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_USER: enviro, POSTGRES_PASSWORD: test-only-password, POSTGRES_DB: enviro}
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U enviro" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://enviro:test-only-password@localhost:5432/enviro
+      DEMO_PASSWORD: test-only-password-123
+      JWT_SECRET: ci-only-test-secret-not-for-deployment-123
+      MCP_DEMO_ENABLED: "true"
+      DEVOPS_ADMIN_ENABLED: "true"
+      DEVOPS_ADMIN_EMAIL: devops@ratxen-demo.invalid
+      DEVOPS_ADMIN_PASSWORD: ci-only-devops-synthetic-123
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: node scripts/verify-repository.mjs
+      - run: npm ci --no-audit --no-fund
+      - name: Capture dependency audit (advisory review)
+        run: |
+          npm audit --json > dependency-audit.json || true
+          npm audit --omit=dev --json > dependency-audit-runtime.json || true
+          node scripts/dependency-audit-summary.mjs dependency-audit.json dependency-audit-runtime.json
+      - run: npx prisma validate --schema packages/database/prisma/schema.prisma
+      - run: npm run db:generate
+      - run: npm run db:migrate
+      - run: npm run db:seed && npm run db:seed
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
+      - run: |
+          setsid npm run dev -w @enviro/api > api.log 2>&1 &
+          API_PID=$!
+          setsid npm run dev -w @enviro/web > web-e2e.log 2>&1 &
+          WEB_PID=$!
+          trap 'kill -- -"$API_PID" -"$WEB_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://localhost:3001/health && curl -fsS http://localhost:5173 && break; sleep 1; done
+          curl -fsS http://localhost:3001/health
+          curl -fsS http://localhost:5173 >/dev/null
+          node tests/rest-smoke.mjs
+          node tests/g01-compliance.mjs
+          node tests/g02-project.mjs
+      - run: |
+          fuser -k 3001/tcp 5173/tcp || true
+          sleep 1
+          setsid npm run dev -w @enviro/api > api-g03.log 2>&1 &
+          API_PID=$!
+          trap 'kill -- -"$API_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://localhost:3001/health && break; sleep 1; done
+          curl -fsS http://localhost:3001/health
+          node tests/g03-operations.mjs
+      - name: G04 commercial and reporting integration
+        run: |
+          fuser -k 3001/tcp 5173/tcp || true
+          sleep 1
+          setsid npm run dev -w @enviro/api > api-g04.log 2>&1 &
+          API_PID=$!
+          trap 'kill -- -"$API_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://localhost:3001/health && break; sleep 1; done
+          curl -fsS http://localhost:3001/health
+          node tests/g04-commercial.mjs || { cat api-g04.log; exit 1; }
+      - name: G05 MCP SDK and security integration
+        run: |
+          fuser -k 3001/tcp 5173/tcp || true
+          sleep 1
+          setsid npm run dev -w @enviro/api > api-g05.log 2>&1 &
+          API_PID=$!
+          trap 'kill -- -"$API_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://localhost:3001/health && break; sleep 1; done
+          curl -fsS http://localhost:3001/health
+          node tests/g05-mcp.mjs || { cat api-g05.log; exit 1; }
+      - name: G06 simulated telemetry integration
+        run: |
+          fuser -k 3001/tcp 5173/tcp || true
+          sleep 1
+          setsid npm run dev -w @enviro/api > api-g06.log 2>&1 &
+          API_PID=$!
+          trap 'kill -- -"$API_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://localhost:3001/health && break; sleep 1; done
+          curl -fsS http://localhost:3001/health
+          node tests/g06-telemetry.mjs || { cat api-g06.log; exit 1; }
+      - name: G07 additional security integration
+        run: |
+          fuser -k 3001/tcp 5173/tcp || true
+          sleep 1
+          setsid npm run dev -w @enviro/api > api-g07.log 2>&1 &
+          API_PID=$!
+          trap 'kill -- -"$API_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://localhost:3001/health && break; sleep 1; done
+          curl -fsS http://localhost:3001/health
+          node tests/g07-security.mjs || { cat api-g07.log; exit 1; }
+      - name: Verify production startup refusal
+        run: |
+          if NODE_ENV=production timeout 10s npm run dev -w @enviro/api > production-block.log 2>&1; then echo 'Unexpected production launch'; exit 1; fi
+          grep -q 'MVP demo only; production launch blocked' production-block.log
+      - run: |
+          set -euo pipefail
+          for mode in tenant full; do
+            export RECOVERY_DATABASE_URL="postgresql://enviro:test-only-password@localhost:5432/enviro_recovery_$mode"
+            docker exec ${{ job.services.postgres.id }} createdb -U enviro "enviro_recovery_$mode"
+            DATABASE_URL="$RECOVERY_DATABASE_URL" npm run db:migrate
+            setsid npm run dev -w @enviro/api > "api-recovery-$mode.log" 2>&1 &
+            API_PID=$!
+            trap 'kill -- -"$API_PID" 2>/dev/null || true' EXIT
+            for i in $(seq 1 30); do curl -fsS http://localhost:3001/health && break; sleep 1; done
+            curl -fsS http://localhost:3001/health
+            TEST_RECOVERY_MODE="${mode^^}" node tests/g03-admin.mjs || { cat "api-recovery-$mode.log"; exit 1; }
+            kill -- -"$API_PID" 2>/dev/null || true
+            sleep 1
+          done
+      - name: Native PostgreSQL recovery scripts (Linux)
+        env:
+          POSTGRES_PASSWORD: ci-only-compose-db
+          DATABASE_URL_DOCKER: postgresql://enviro:ci-only-compose-db@db:5432/enviro
+        run: |
+          set -euo pipefail
+          docker compose up -d --wait db
+          trap 'docker compose down' EXIT
+          docker exec ${{ job.services.postgres.id }} pg_dump -U enviro -d enviro -Fc > /tmp/g03-source.dump
+          docker compose cp /tmp/g03-source.dump db:/tmp/g03-source.dump
+          docker compose exec -T db pg_restore -U enviro -d enviro --exit-on-error --no-owner --no-acl /tmp/g03-source.dump
+          bash scripts/backup-db.sh
+          file=$(find backups -name '*.dump' -type f | head -1)
+          test -s "$file"
+          printf 'enviro_recovery_native\n' | bash scripts/restore-db.sh "$file" enviro_recovery_native
+          if printf 'enviro_recovery_native\n' | bash scripts/restore-db.sh "$file" enviro_recovery_native; then echo "Unexpected overwrite"; exit 1; fi
+          test "$(docker compose exec -T db psql -U enviro -d enviro -Atc 'SELECT count(*) FROM "Tenant"')" = "$(docker compose exec -T db psql -U enviro -d enviro_recovery_native -Atc 'SELECT count(*) FROM "Tenant"')"
+          echo "Native backup and isolated restore verified; existing-target restore refused"
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          # Fresh process and fresh login rate limiter; do not reuse REST-phase listeners.
+          fuser -k 3001/tcp 5173/tcp || true
+          sleep 1
+          setsid npm run dev -w @enviro/api > api-e2e.log 2>&1 &
+          API_PID=$!
+          setsid npm run dev -w @enviro/web > browser-web.log 2>&1 &
+          WEB_PID=$!
+          trap 'kill -- -"$API_PID" -"$WEB_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://localhost:3001/health && curl -fsS http://localhost:5173 && break; sleep 1; done
+          curl -fsS http://localhost:3001/health
+          curl -fsS http://localhost:5173 >/dev/null
+          npm run test:e2e || { cat api-e2e.log; cat browser-web.log; find test-results -name error-context.md -exec cat {} \; ; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: g07-test-evidence
+          retention-days: 7
+          path: |
+            api.log
+            api-g03.log
+            api-g04.log
+            api-g05.log
+            api-g06.log
+            api-g07.log
+            production-block.log
+            dependency-audit.json
+            dependency-audit-runtime.json
+            package-lock.json
+            api-recovery-*.log
+            web-e2e.log
+            api-e2e.log
+            browser-web.log
+            test-results/
+          if-no-files-found: ignore
+  compose-smoke:
+    runs-on: ubuntu-24.04
+    env:
+      COMPOSE_PROJECT_NAME: enviro-g07-ci
+      POSTGRES_PASSWORD: ci-only-compose-db
+      DATABASE_URL_DOCKER: postgresql://enviro:ci-only-compose-db@db:5432/enviro
+      JWT_SECRET: ci-only-compose-secret-not-for-deployment-123
+      DEMO_PASSWORD: ci-only-compose-demo-password-123
+      DEVOPS_ADMIN_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - name: Build and verify non-root loopback Compose deployment
+        run: |
+          set -euo pipefail
+          trap 'docker compose logs --tail=60; docker compose down -v' EXIT
+          docker compose up -d --build
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:3001/health && curl -fsS http://127.0.0.1:5173 >/dev/null && break; sleep 2; done
+          curl -fsS http://127.0.0.1:3001/health
+          curl -fsS http://127.0.0.1:5173/health
+          test "$(docker compose exec -T api id -u)" != 0
+          test "$(docker compose exec -T web id -u)" != 0
+          docker compose ps
+          echo 'Non-root API/web and Vite-to-API proxy verified on loopback; isolated CI volume removed only on this runner.'

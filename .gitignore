@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+coverage/
+
+.DS_Store
+
+playwright-report/
+test-results/
+*.log
+
+# Sensitive backups (keep browser downloads outside this Git checkout)
+backups/
+*.dump
+*.pgdump
+*.snapshot.json
+nexus-enviro-*-snapshot.json
+dependency-audit*.json
+production-block.log
